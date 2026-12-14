@@ -1,0 +1,22 @@
+WEBVTT
+
+1
+00:00:07.390 --> 00:00:18.270
+Because geometric entropy uses Euclidean pairwise distances, the same objective works on any manifold—spheres, tori, saddles, cubes, and thick shells.
+
+2
+00:00:18.737 --> 00:00:27.777
+Switch Geometry to Torus Surface. Dedicated major and minor radius sliders appear, letting us reshape the donut before starting optimization.
+
+3
+00:00:30.531 --> 00:00:38.291
+Start training on the torus. Points glide around both the major ring and the minor tube until they tile the surface smoothly.
+
+4
+00:00:55.155 --> 00:01:05.395
+Next, select the Hyperbolic Saddle. Even on this negatively curved Pringles-shaped surface, entropy maximization spreads points evenly from core to boundary.
+
+5
+00:01:14.393 --> 00:01:23.833
+Finally, switch to a Spherical Shell and tune its inner radius. Points now organize across a three-dimensional volume between two concentric spheres.
+

@@ -1,0 +1,73 @@
+{
+  "projectName": "Geometric Entropy",
+  "tagline": "A continuous analogue of the Erdős distinct-distance problem — extremizing the Shannon entropy of pairwise distances on curved manifolds.",
+  "repoUrl": "math.cognotik.com/experiments/geometric-entropy/",
+  "outputPath": "../demo.mp4",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "theme": {
+    "canvas": "#0f1115",
+    "surface": "#1a1d24",
+    "brand": "#00d2ff",
+    "accent": "#ff00ff",
+    "text": "#eef2f6",
+    "textMuted": "#a0a0a0"
+  },
+  "intro": {
+    "durationSec": 3.4,
+    "eyebrow": "Cognotik Math",
+    "title": "Geometric Entropy",
+    "subtitle": "Extremizing pairwise-distance Shannon entropy on curved manifolds.",
+    "badges": ["TensorFlow.js", "Curved Manifolds", "3D Delaunay & STL"]
+  },
+  "outro": {
+    "durationSec": 3.8,
+    "heading": "Explore Geometric Entropy",
+    "subtitle": "Interactive 3D manifold optimization — free in your browser.",
+    "url": "math.cognotik.com/experiments/geometric-entropy/",
+    "cta": "Launch Lab"
+  },
+  "defaults": {
+    "trimMode": "gameplay",
+    "maxDurationSec": 15,
+    "playbackRate": 1.0,
+    "hasAudio": true,
+    "showChapterBanner": true,
+    "chapterBannerDurationSec": 3.0,
+    "showCallouts": true,
+    "maxCalloutsPerClip": 2
+  },
+  "clips": [
+    {
+      "slug": "01-spherical-entropy-basics",
+      "label": "Spherical Entropy & Self-Organization",
+      "startSec": 4.1,
+      "endSec": 27.2
+    },
+    {
+      "slug": "02-manifolds-and-geometries",
+      "label": "Curved Manifolds: Torus Surface",
+      "startSec": 30.3,
+      "endSec": 38.6
+    },
+    {
+      "slug": "03-entropy-targets-and-forces",
+      "label": "Entropy Minimization & Forces",
+      "startSec": 15.1,
+      "endSec": 25.0
+    },
+    {
+      "slug": "04-optimizer-fingerprinting",
+      "label": "Optimizer Fingerprinting: L-BFGS",
+      "startSec": 46.2,
+      "endSec": 60.5
+    },
+    {
+      "slug": "05-distance-matrix-and-export",
+      "label": "Spatial Graphs & 3D STL Export",
+      "startSec": 49.1,
+      "endSec": 60.3
+    }
+  ]
+}

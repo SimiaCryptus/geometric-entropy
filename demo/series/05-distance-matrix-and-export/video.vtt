@@ -1,0 +1,22 @@
+WEBVTT
+
+1
+00:00:06.011 --> 00:00:16.411
+Beyond the density histogram, the lab includes a live point-pair distance matrix that visualizes every pairwise distance from cyan near neighbors to magenta antipodes.
+
+2
+00:00:16.867 --> 00:00:27.267
+After optimizing forty-eight points on the sphere, switch the Stats Panel to Point-Pair Distance Matrix. In original random order, distances look like static noise.
+
+3
+00:00:27.819 --> 00:00:37.979
+Select Greedy Nearest-Neighbor ordering. Reordering rows and columns pulls short cyan distances tightly along the diagonal, exposing local neighborhood structure.
+
+4
+00:00:38.595 --> 00:00:48.675
+Switch to Spectral Fiedler ordering, computed from the graph Laplacian. Smooth cyan bands and magenta blocks emerge, revealing the global symmetry of the sphere.
+
+5
+00:00:49.253 --> 00:00:59.973
+Add a Neighbor Radius wireframe to inspect the spatial graph directly. When you find a favorite structure, copy its JSON coordinates or export a 3D-printable STL mesh.
+
