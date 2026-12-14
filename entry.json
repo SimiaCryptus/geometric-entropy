@@ -6,7 +6,7 @@
   "href": "index.html",
   "readme": "README.md",
   "demo": "demo/series/index.html",
-  "video": "/videos/Geometric_Entropy.mp4",
+  "video": "demo/demo.mp4",
   "order": 2,
   "section": "featured",
   "icon": "GE"
