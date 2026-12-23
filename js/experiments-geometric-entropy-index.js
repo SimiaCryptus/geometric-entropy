@@ -2,6 +2,7 @@ import { OptimizerLbfgs } from './optimizer-lbfgs.js';
 import { OptimizerAdam } from './optimizer-adam.js';
 import { OptimizerQQN } from './optimizer-qqn.js';
 import { WebXRViewer } from './webxr.js';
+import { createExperimentConfig } from '../../../js/experiment-config.js';
 
 /**
  * Spherical Gram Entropy - Interactive Demo
@@ -92,15 +93,42 @@ const els = {
   metricInteraction: document.getElementById('metric-interaction'),
   metricLoss: document.getElementById('metric-loss'),
   metricStep: document.getElementById('metric-step'),
+  telemetry: document.getElementById('telemetry'),
   stlControls: document.getElementById('stl-controls'),
   torusControls: document.getElementById('torus-controls'),
   stlFile: document.getElementById('stl-file'),
   btnVr: document.getElementById('btn-vr'),
   btnAr: document.getElementById('btn-ar'),
   xrStatus: document.getElementById('xr-status'),
+  btnResetCamera: document.getElementById('btn-reset-camera'),
+  btnResetDefaults: document.getElementById('btn-reset-defaults'),
 };
 
+let expConfig = null;
+
 const ctx = els.canvas.getContext('2d');
+
+// Theme-aware canvas colors (updates on themechange)
+const themeColors = {
+  bg: '#12151f',
+  border: '#2a2e36',
+  textMuted: '#9aa4b8',
+  accent: '#6aa6ff',
+};
+
+function syncThemeColors() {
+  const cs = getComputedStyle(document.documentElement);
+  const bg = cs.getPropertyValue('--color-canvas').trim();
+  const border = cs.getPropertyValue('--color-border').trim();
+  const muted = cs.getPropertyValue('--color-text-muted').trim();
+  const accent = cs.getPropertyValue('--color-brand').trim();
+  if (bg) themeColors.bg = bg;
+  if (border) themeColors.border = border;
+  if (muted) themeColors.textMuted = muted;
+  if (accent) themeColors.accent = accent;
+}
+syncThemeColors();
+document.addEventListener('themechange', syncThemeColors);
 
 // --- TensorFlow.js Logic ---
 // STL State
@@ -413,8 +441,8 @@ function computeEntropy(points, temperature, kNearest = 0) {
   // });
 }
 
-function trainStep() {
-  if (!state.isTraining || !state.points) return;
+function trainStep(force = false) {
+  if ((!state.isTraining && !force) || !state.points) return;
 
   tf.tidy(() => {
     // 1. Project current points to manifold (Constraint)
@@ -535,14 +563,20 @@ function trainStep() {
 
 function resizeCanvas() {
   const container = els.canvas.parentElement;
-  els.canvas.width = container.clientWidth;
-  els.canvas.height = container.clientHeight;
+  if (!container) return;
+  const r = container.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.max(1, Math.round(r.width));
+  const h = Math.max(1, Math.round(r.height));
+  els.canvas.width = Math.round(w * dpr);
+  els.canvas.height = Math.round(h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
-function project3D(x, y, z, width, height, scale) {
-  // Simple orthographic projection with rotation
+function project3D(x, y, z, centerX, centerY, scale) {
+  // Simple perspective projection with rotation
   const rotY = state.rotation.y;
-  const rotX = state.rotation.x; // Fixed tilt usually looks good
+  const rotX = state.rotation.x;
 
   // Rotate Y
   let x1 = x * Math.cos(rotY) - z * Math.sin(rotY);
@@ -558,8 +592,8 @@ function project3D(x, y, z, width, height, scale) {
   const p = fov / (dist - z2);
 
   return {
-    x: width * 0.35 + x1 * scale * p, // Center on left side (35%)
-    y: height * 0.5 - y2 * scale * p,
+    x: centerX + x1 * scale * p,
+    y: centerY - y2 * scale * p,
     z: z2,
     scale: p,
   };
@@ -589,11 +623,13 @@ function getTriangles(pointsArr) {
 }
 
 function draw() {
-  const w = els.canvas.width;
-  const h = els.canvas.height;
+  const dpr = window.devicePixelRatio || 1;
+  const w = els.canvas.width / dpr;
+  const h = els.canvas.height / dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   // Clear
-  ctx.fillStyle = '#1a1d24';
+  ctx.fillStyle = themeColors.bg;
   ctx.fillRect(0, 0, w, h);
 
   if (!state.points) return;
@@ -601,8 +637,12 @@ function draw() {
   const pointsArr = state.points.dataSync();
   const numPoints = pointsArr.length / 3;
 
-  // --- Draw 3D Geometry (Left Side) ---
-  const sphereRadius = Math.min(w * 0.35, h * 0.4) * state.zoom;
+  // Responsive layout: side-by-side on desktop/landscape, stacked on narrow portrait
+  const isStacked = w < 640 && h > w;
+  const centerX = isStacked ? w * 0.5 : w * 0.35;
+  const centerY = isStacked ? h * 0.38 : h * 0.5;
+  const sphereRadius =
+    (isStacked ? Math.min(w * 0.4, h * 0.26) : Math.min(w * 0.35, h * 0.4)) * state.zoom;
 
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -620,9 +660,9 @@ function draw() {
       ctx.beginPath();
       for (let i = 0; i < stlData.triangles.length; i += step) {
         const t = stlData.triangles[i];
-        const p1 = project3D(t.a[0], t.a[1], t.a[2], w, h, sphereRadius);
-        const p2 = project3D(t.b[0], t.b[1], t.b[2], w, h, sphereRadius);
-        const p3 = project3D(t.c[0], t.c[1], t.c[2], w, h, sphereRadius);
+        const p1 = project3D(t.a[0], t.a[1], t.a[2], centerX, centerY, sphereRadius);
+        const p2 = project3D(t.b[0], t.b[1], t.b[2], centerX, centerY, sphereRadius);
+        const p3 = project3D(t.c[0], t.c[1], t.c[2], centerX, centerY, sphereRadius);
         ctx.moveTo(p1.x, p1.y);
         ctx.lineTo(p2.x, p2.y);
         ctx.lineTo(p3.x, p3.y);
@@ -632,8 +672,8 @@ function draw() {
     }
 
     const drawLine = (p1, p2) => {
-      const proj1 = project3D(p1.x, p1.y, p1.z, w, h, sphereRadius);
-      const proj2 = project3D(p2.x, p2.y, p2.z, w, h, sphereRadius);
+      const proj1 = project3D(p1.x, p1.y, p1.z, centerX, centerY, sphereRadius);
+      const proj2 = project3D(p2.x, p2.y, p2.z, centerX, centerY, sphereRadius);
       ctx.beginPath();
       ctx.moveTo(proj1.x, proj1.y);
       ctx.lineTo(proj2.x, proj2.y);
@@ -661,7 +701,7 @@ function draw() {
     const y = pointsArr[i * 3 + 1];
     const z = pointsArr[i * 3 + 2];
 
-    const proj = project3D(x, y, z, w, h, sphereRadius);
+    const proj = project3D(x, y, z, centerX, centerY, sphereRadius);
 
     // Color based on density contribution
     // High density (clustered) = Hot/Magenta
@@ -787,11 +827,11 @@ function draw() {
     }
   });
 
-  // --- Draw Density Distribution (Right Side) ---
-  const chartX = w * 0.7;
-  const chartY = h * 0.5;
-  const chartW = w * 0.25;
-  const chartH = h * 0.6;
+  // --- Draw Density Distribution (Right Side / Bottom on narrow portrait) ---
+  const chartX = isStacked ? w * 0.12 : w * 0.7;
+  const chartY = isStacked ? h * 0.78 : h * 0.5;
+  const chartW = isStacked ? w * 0.76 : w * 0.25;
+  const chartH = isStacked ? h * 0.22 : h * 0.6;
 
   if (state.statsMode === 'matrix') {
     drawDistanceMatrix(pointsArr, numPoints, chartX, chartY, chartW, chartH);
@@ -802,7 +842,7 @@ function draw() {
 
 function drawDensityHistogram(densities, chartX, chartY, chartW, chartH) {
   // Axis
-  ctx.strokeStyle = '#2a2e36';
+  ctx.strokeStyle = themeColors.border;
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(chartX, chartY + chartH / 2);
@@ -812,7 +852,7 @@ function drawDensityHistogram(densities, chartX, chartY, chartW, chartH) {
   ctx.stroke();
 
   // Label
-  ctx.fillStyle = '#a0a0a0';
+  ctx.fillStyle = themeColors.textMuted;
   ctx.font = '10px JetBrains Mono';
   ctx.fillText('DENSITY DISTRIBUTION', chartX, chartY - chartH / 2 - 10);
 
@@ -1043,7 +1083,7 @@ function drawDistanceMatrix(pointsArr, numPoints, chartX, chartY, chartW, chartH
   const order = computeMatrixPermutation(pointsArr, numPoints, state.matrixPerm);
 
   // Label
-  ctx.fillStyle = '#a0a0a0';
+  ctx.fillStyle = themeColors.textMuted;
   ctx.font = '10px JetBrains Mono';
   ctx.fillText('POINT-PAIR DISTANCE MATRIX', chartX, chartY - chartH / 2 - 10);
 
@@ -1108,19 +1148,19 @@ function drawDistanceMatrix(pointsArr, numPoints, chartX, chartY, chartW, chartH
   }
 
   // Border
-  ctx.strokeStyle = '#2a2e36';
+  ctx.strokeStyle = themeColors.border;
   ctx.lineWidth = 1;
   ctx.strokeRect(originX, originY, N * cell, N * cell);
 
   // Note if truncated
   if (numPoints > maxDisplay) {
-    ctx.fillStyle = '#6b7280';
+    ctx.fillStyle = themeColors.textMuted;
     ctx.font = '9px JetBrains Mono';
     ctx.fillText(`showing ${maxDisplay} of ${numPoints} points`, originX, originY + N * cell + 14);
   }
 
   // Legend
-  ctx.fillStyle = '#a0a0a0';
+  ctx.fillStyle = themeColors.textMuted;
   ctx.font = '9px JetBrains Mono';
   ctx.fillText('near', originX, originY + side + 30);
   ctx.fillText('far', originX + side - 18, originY + side + 30);
@@ -1140,6 +1180,9 @@ function updateUI() {
   els.metricInteraction.textContent = state.metrics.interaction.toFixed(4);
   els.metricLoss.textContent = state.metrics.loss.toFixed(5);
   els.metricStep.textContent = state.step;
+  if (els.telemetry) {
+    els.telemetry.textContent = `H ${state.metrics.entropy.toFixed(3)} · step ${state.step}`;
+  }
 }
 
 function animate() {
@@ -1255,6 +1298,25 @@ function resetPoints() {
   });
 }
 
+function syncToggleBtn() {
+  els.btnToggle.innerHTML = state.isTraining
+    ? '⏸ <span class="exp-hide-mobile">Stop</span>'
+    : '▶ <span class="exp-hide-mobile">Start</span>';
+  els.btnToggle.classList.toggle('exp-btn-primary', !state.isTraining);
+  els.btnToggle.classList.toggle('exp-btn-danger', state.isTraining);
+  els.btnToggle.classList.toggle('btn-primary', !state.isTraining);
+  els.btnToggle.classList.toggle('btn-danger', state.isTraining);
+}
+
+function setTraining(next) {
+  state.isTraining = Boolean(next);
+  syncToggleBtn();
+}
+
+function toggleTraining() {
+  setTraining(!state.isTraining);
+}
+
 function setupEventListeners() {
   els.geoSelect.addEventListener('change', (e) => {
     state.params.geometry = e.target.value;
@@ -1264,6 +1326,7 @@ function setupEventListeners() {
 
     resetPoints();
     draw();
+    expConfig?.notifyChange();
   });
   els.stlFile.addEventListener('change', (e) => {
     const file = e.target.files[0];
@@ -1282,21 +1345,40 @@ function setupEventListeners() {
     reader.readAsArrayBuffer(file);
   });
 
-  els.btnToggle.addEventListener('click', () => {
-    state.isTraining = !state.isTraining;
-    els.btnToggle.textContent = state.isTraining ? 'Stop Training' : 'Start Training';
-    els.btnToggle.classList.toggle('btn-primary');
-    els.btnToggle.classList.toggle('btn-danger');
+  els.btnToggle.addEventListener('click', toggleTraining);
+
+  document.addEventListener('keydown', (e) => {
+    const tag = e.target && e.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) {
+      return;
+    }
+    if (e.code === 'Space') {
+      e.preventDefault();
+      toggleTraining();
+    }
   });
 
   els.btnReset.addEventListener('click', () => {
-    state.isTraining = false;
-    els.btnToggle.textContent = 'Start Training';
-    els.btnToggle.classList.add('btn-primary');
-    els.btnToggle.classList.remove('btn-danger');
+    setTraining(false);
     resetPoints();
     draw();
   });
+
+  if (els.btnResetCamera) {
+    els.btnResetCamera.addEventListener('click', () => {
+      state.rotation.x = 0;
+      state.rotation.y = 0;
+      state.zoom = 1.0;
+      expConfig?.notifyChange();
+      window.ExperimentUI?.toast('Camera reset');
+    });
+  }
+
+  if (els.btnResetDefaults) {
+    els.btnResetDefaults.addEventListener('click', () => {
+      if (expConfig) expConfig.resetDefaults({ push: true });
+    });
+  }
   els.btnCopy.addEventListener('click', () => {
     if (!state.points) return;
     const data = state.points.arraySync();
@@ -1375,6 +1457,7 @@ function setupEventListeners() {
     }
 
     if (!state.isTraining) resetPoints();
+    expConfig?.notifyChange();
   });
   els.valN.addEventListener('change', (e) => {
     let val = parseInt(e.target.value);
@@ -1396,28 +1479,33 @@ function setupEventListeners() {
       els.valNeighbors.value = state.neighbors;
     }
     if (!state.isTraining) resetPoints();
+    expConfig?.notifyChange();
   });
   els.calcNeighborsInput.addEventListener('input', (e) => {
     state.params.calcNeighbors = parseInt(e.target.value);
     els.valCalcNeighbors.value = state.params.calcNeighbors;
+    expConfig?.notifyChange();
   });
   els.valCalcNeighbors.addEventListener('input', (e) => {
     const val = parseInt(e.target.value);
     if (!isNaN(val)) {
       state.params.calcNeighbors = val;
       els.calcNeighborsInput.value = val;
+      expConfig?.notifyChange();
     }
   });
 
   els.tauInput.addEventListener('input', (e) => {
     state.params.tau = parseFloat(e.target.value);
     els.valTau.value = state.params.tau.toFixed(2);
+    expConfig?.notifyChange();
   });
   els.valTau.addEventListener('input', (e) => {
     const val = parseFloat(e.target.value);
     if (!isNaN(val)) {
       state.params.tau = val;
       els.tauInput.value = val;
+      expConfig?.notifyChange();
     }
   });
 
@@ -1429,6 +1517,7 @@ function setupEventListeners() {
     } else {
       state.optimizer = createOptimizer();
     }
+    expConfig?.notifyChange();
   });
   els.valLr.addEventListener('input', (e) => {
     const val = parseFloat(e.target.value);
@@ -1440,12 +1529,14 @@ function setupEventListeners() {
       } else {
         state.optimizer = createOptimizer();
       }
+      expConfig?.notifyChange();
     }
   });
   // Geometry Params Listeners
   const updateGeoParams = () => {
     if (!state.isTraining) resetPoints();
     draw();
+    expConfig?.notifyChange();
   };
   els.innerInput.addEventListener('input', (e) => {
     state.params.innerRadius = parseFloat(e.target.value);
@@ -1462,31 +1553,51 @@ function setupEventListeners() {
     els.valTorusR.value = state.params.torusR;
     updateGeoParams();
   });
+  els.valTorusR.addEventListener('input', (e) => {
+    const val = parseFloat(e.target.value);
+    if (!isNaN(val)) {
+      state.params.torusR = val;
+      els.torusRInput.value = val;
+      updateGeoParams();
+    }
+  });
   els.torusRadiusInput.addEventListener('input', (e) => {
     state.params.torusr = parseFloat(e.target.value);
     els.valTorusRadius.value = state.params.torusr;
     updateGeoParams();
   });
+  els.valTorusRadius.addEventListener('input', (e) => {
+    const val = parseFloat(e.target.value);
+    if (!isNaN(val)) {
+      state.params.torusr = val;
+      els.torusRadiusInput.value = val;
+      updateGeoParams();
+    }
+  });
 
   els.optimizerSelect.addEventListener('change', (e) => {
     state.params.optimizerType = e.target.value;
     state.optimizer = createOptimizer();
+    expConfig?.notifyChange();
   });
   els.neighborsInput.addEventListener('input', (e) => {
     state.neighbors = parseInt(e.target.value);
     els.valNeighbors.value = state.neighbors;
+    expConfig?.notifyChange();
   });
   els.valNeighbors.addEventListener('input', (e) => {
     const val = parseInt(e.target.value);
     if (!isNaN(val)) {
       state.neighbors = val;
       els.neighborsInput.value = val;
+      expConfig?.notifyChange();
     }
   });
   els.radiusInput.addEventListener('input', (e) => {
     state.neighborRadius = parseFloat(e.target.value);
     els.valRadius.value = state.neighborRadius.toFixed(2);
     draw();
+    expConfig?.notifyChange();
   });
   els.valRadius.addEventListener('input', (e) => {
     const val = parseFloat(e.target.value);
@@ -1494,27 +1605,33 @@ function setupEventListeners() {
       state.neighborRadius = val;
       els.radiusInput.value = val;
       draw();
+      expConfig?.notifyChange();
     }
   });
   els.chkAutoRotate.addEventListener('change', (e) => {
     state.autoRotate = e.target.checked;
+    expConfig?.notifyChange();
   });
   els.chkTriangulation.addEventListener('change', (e) => {
     state.showTriangulation = e.target.checked;
     draw();
+    expConfig?.notifyChange();
   });
   els.chkSolidFill.addEventListener('change', (e) => {
     state.showSolidFill = e.target.checked;
     draw();
+    expConfig?.notifyChange();
   });
   els.statsSelect.addEventListener('change', (e) => {
     state.statsMode = e.target.value;
     els.matrixPermGroup.style.display = state.statsMode === 'matrix' ? 'flex' : 'none';
     draw();
+    expConfig?.notifyChange();
   });
   els.matrixPermSelect.addEventListener('change', (e) => {
     state.matrixPerm = e.target.value;
     draw();
+    expConfig?.notifyChange();
   });
   els.forceInput.addEventListener('input', (e) => {
     // Logarithmic scale: sign * (10^|val| - 1) * scale
@@ -1523,6 +1640,7 @@ function setupEventListeners() {
     const effective = Math.sign(val) * (Math.pow(10, Math.abs(val)) - 1) * scale;
     state.params.interaction = effective;
     els.forceTextInput.value = effective.toPrecision(3);
+    expConfig?.notifyChange();
   });
 
   els.forceTextInput.addEventListener('change', (e) => {
@@ -1536,53 +1654,92 @@ function setupEventListeners() {
     const absVal = Math.abs(val);
     const sliderVal = Math.sign(val) * Math.log10(absVal / scale + 1);
     els.forceInput.value = sliderVal;
+    expConfig?.notifyChange();
   });
 
   els.mode.addEventListener('change', (e) => {
     state.params.targetMode = e.target.value;
     els.targetGroup.style.display = state.params.targetMode === 'target' ? 'flex' : 'none';
+    expConfig?.notifyChange();
   });
 
   els.targetInput.addEventListener('input', (e) => {
     state.params.targetVal = parseFloat(e.target.value);
     els.valTarget.value = state.params.targetVal.toFixed(1);
+    expConfig?.notifyChange();
   });
   els.valTarget.addEventListener('input', (e) => {
     const val = parseFloat(e.target.value);
     if (!isNaN(val)) {
       state.params.targetVal = val;
       els.targetInput.value = val;
+      expConfig?.notifyChange();
     }
   });
   els.customInput.addEventListener('input', (e) => {
     state.params.customFormula = e.target.value;
     state.customFunc = null;
+    expConfig?.notifyChange();
   });
 
+  if (typeof ResizeObserver === 'function' && els.canvas.parentElement) {
+    new ResizeObserver(resizeCanvas).observe(els.canvas.parentElement);
+  }
   window.addEventListener('resize', resizeCanvas);
 
-  // Mouse interaction for rotation
-  let lastX = 0;
-  let lastY = 0;
+  // Unified Pointer Events: 1-finger orbit + 2-finger pinch zoom
+  const pointers = new Map();
+  let pinchDist = null;
 
-  els.canvas.addEventListener('mousedown', (e) => {
+  function pointerDistance() {
+    const pts = [...pointers.values()];
+    if (pts.length < 2) return null;
+    return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+  }
+
+  els.canvas.addEventListener('pointerdown', (e) => {
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     state.isDragging = true;
-    lastX = e.clientX;
-    lastY = e.clientY;
+    els.canvas.classList.add('is-orbiting');
+    try {
+      els.canvas.setPointerCapture(e.pointerId);
+    } catch {
+      /* ignore */
+    }
+    if (pointers.size === 2) pinchDist = pointerDistance();
   });
 
-  window.addEventListener('mousemove', (e) => {
-    if (state.isDragging) {
-      const dx = e.clientX - lastX;
-      const dy = e.clientY - lastY;
+  els.canvas.addEventListener('pointermove', (e) => {
+    const prev = pointers.get(e.pointerId);
+    if (!prev) return;
+    const dx = e.clientX - prev.x;
+    const dy = e.clientY - prev.y;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pointers.size === 1) {
       state.rotation.y += dx * 0.01;
       state.rotation.x += dy * 0.01;
-      lastX = e.clientX;
-      lastY = e.clientY;
+    } else if (pointers.size === 2) {
+      const dist = pointerDistance();
+      if (pinchDist && dist) {
+        state.zoom = Math.max(0.1, Math.min(5.0, state.zoom * (dist / pinchDist)));
+      }
+      pinchDist = dist;
     }
   });
 
-  window.addEventListener('mouseup', () => (state.isDragging = false));
+  function releasePointer(e) {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinchDist = null;
+    if (pointers.size === 0) {
+      state.isDragging = false;
+      els.canvas.classList.remove('is-orbiting');
+      expConfig?.notifyChange();
+    }
+  }
+  els.canvas.addEventListener('pointerup', releasePointer);
+  els.canvas.addEventListener('pointercancel', releasePointer);
+
   els.canvas.addEventListener(
     'wheel',
     (e) => {
@@ -1594,13 +1751,300 @@ function setupEventListeners() {
   );
 }
 
+// --- Config-Centric Schema, Presets & URL/Favorites Lifecycle ---
+const CONFIG_SCHEMA = {
+  geometry: {
+    type: 'enum',
+    options: [
+      'sphere',
+      'shell',
+      'cube',
+      'cube-shell',
+      'plane',
+      'cylinder',
+      'torus',
+      'torus-shell',
+      'cone',
+      'cone-shell',
+      'saddle',
+      'custom-stl',
+    ],
+    default: 'sphere',
+    urlKey: 'geo',
+    structural: true,
+  },
+  innerRadius: {
+    type: 'float',
+    min: 0,
+    max: 0.99,
+    precision: 2,
+    default: 0.7,
+    urlKey: 'ir',
+    structural: true,
+  },
+  torusR: {
+    type: 'float',
+    min: 0.1,
+    max: 2.0,
+    precision: 2,
+    default: 0.8,
+    urlKey: 'tR',
+    structural: true,
+  },
+  torusr: {
+    type: 'float',
+    min: 0.05,
+    max: 1.0,
+    precision: 2,
+    default: 0.3,
+    urlKey: 'tr',
+    structural: true,
+  },
+  n: { type: 'int', min: 2, max: 5000, default: 50, structural: true },
+  optimizerType: {
+    type: 'enum',
+    options: ['adam', 'qqn', 'lbfgs'],
+    default: 'adam',
+    urlKey: 'opt',
+  },
+  tau: { type: 'float', min: 0.01, max: 10.0, precision: 3, default: 0.5 },
+  lr: { type: 'float', min: 0.0001, max: 2.0, precision: 4, default: 0.05 },
+  calcNeighbors: { type: 'int', min: 0, max: 4999, default: 0, urlKey: 'cknn' },
+  targetMode: {
+    type: 'enum',
+    options: ['maximize', 'minimize', 'target', 'neutral'],
+    default: 'maximize',
+    urlKey: 'mode',
+  },
+  targetVal: { type: 'float', min: 0, max: 10, precision: 2, default: 3.0, urlKey: 'tval' },
+  interaction: { type: 'float', min: -100, max: 100, precision: 4, default: 0.0, urlKey: 'force' },
+  customFormula: { type: 'string', default: '', urlKey: 'expr' },
+  autoRotate: { type: 'bool', default: true, urlKey: 'arot' },
+  showTriangulation: { type: 'bool', default: false, urlKey: 'tri' },
+  showSolidFill: { type: 'bool', default: false, urlKey: 'fill' },
+  neighbors: { type: 'int', min: 0, max: 4999, default: 0, urlKey: 'knn' },
+  neighborRadius: { type: 'float', min: 0, max: 4.0, precision: 2, default: 0.0, urlKey: 'nrad' },
+  statsMode: { type: 'enum', options: ['histogram', 'matrix'], default: 'histogram', urlKey: 'stats' },
+  matrixPerm: {
+    type: 'enum',
+    options: ['none', 'greedy-nn', 'spectral', 'density', 'pca'],
+    default: 'none',
+    urlKey: 'perm',
+  },
+  camera: {
+    type: 'json',
+    category: 'camera',
+    default: { rotX: 0, rotY: 0, zoom: 1 },
+  },
+};
+
+const PRESETS = {
+  default: {
+    label: 'Uniform Sphere',
+    description: 'Maximize kernel entropy of 50 points on the unit sphere.',
+    params: {},
+  },
+  'geodesic-mesh': {
+    label: 'Geodesic Mesh',
+    description: 'Spherical Delaunay triangulation with 120 uniformly spread points.',
+    params: {
+      geometry: 'sphere',
+      n: 120,
+      tau: 0.35,
+      lr: 0.05,
+      optimizerType: 'adam',
+      targetMode: 'maximize',
+      showTriangulation: true,
+      showSolidFill: true,
+    },
+  },
+  'torus-crystal': {
+    label: 'Torus Crystal',
+    description: 'Repulsive lattice on a torus surface with local k-NN links.',
+    params: {
+      geometry: 'torus',
+      torusR: 0.85,
+      torusr: 0.32,
+      n: 80,
+      tau: 0.4,
+      lr: 0.04,
+      optimizerType: 'qqn',
+      targetMode: 'maximize',
+      interaction: -0.05,
+      neighbors: 4,
+    },
+  },
+  'spectral-clusters': {
+    label: 'Cluster Matrix',
+    description: 'Minimize entropy on a spherical shell with spectral distance matrix.',
+    params: {
+      geometry: 'shell',
+      innerRadius: 0.55,
+      n: 60,
+      tau: 0.45,
+      lr: 0.05,
+      optimizerType: 'adam',
+      targetMode: 'minimize',
+      statsMode: 'matrix',
+      matrixPerm: 'spectral',
+      neighbors: 3,
+    },
+  },
+};
+
+function readDomState() {
+  return {
+    geometry: state.params.geometry,
+    innerRadius: state.params.innerRadius,
+    torusR: state.params.torusR,
+    torusr: state.params.torusr,
+    n: state.params.n,
+    optimizerType: state.params.optimizerType,
+    tau: state.params.tau,
+    lr: state.params.lr,
+    calcNeighbors: state.params.calcNeighbors,
+    targetMode: state.params.targetMode,
+    targetVal: state.params.targetVal,
+    interaction: state.params.interaction,
+    customFormula: state.params.customFormula,
+    autoRotate: state.autoRotate,
+    showTriangulation: state.showTriangulation,
+    showSolidFill: state.showSolidFill,
+    neighbors: state.neighbors,
+    neighborRadius: state.neighborRadius,
+    statsMode: state.statsMode,
+    matrixPerm: state.matrixPerm,
+    camera: {
+      rotX: Math.round(state.rotation.x * 1000) / 1000,
+      rotY: Math.round(state.rotation.y * 1000) / 1000,
+      zoom: Math.round(state.zoom * 1000) / 1000,
+    },
+  };
+}
+
+function applyDomState(s, { structural }) {
+  const maxNeighbors = Math.max(0, s.n - 1);
+  const clampedCalcKnn = Math.min(s.calcNeighbors, maxNeighbors);
+  const clampedShowKnn = Math.min(s.neighbors, maxNeighbors);
+
+  state.params.geometry = s.geometry;
+  state.params.innerRadius = s.innerRadius;
+  state.params.torusR = s.torusR;
+  state.params.torusr = s.torusr;
+  state.params.n = s.n;
+  state.params.optimizerType = s.optimizerType;
+  state.params.tau = s.tau;
+  state.params.lr = s.lr;
+  state.params.calcNeighbors = clampedCalcKnn;
+  state.params.targetMode = s.targetMode;
+  state.params.targetVal = s.targetVal;
+  state.params.interaction = s.interaction;
+  state.params.customFormula = s.customFormula;
+  state.customFunc = null;
+
+  state.autoRotate = Boolean(s.autoRotate);
+  state.showTriangulation = Boolean(s.showTriangulation);
+  state.showSolidFill = Boolean(s.showSolidFill);
+  state.neighbors = clampedShowKnn;
+  state.neighborRadius = s.neighborRadius;
+  state.statsMode = s.statsMode;
+  state.matrixPerm = s.matrixPerm;
+
+  if (s.camera && typeof s.camera === 'object') {
+    if (Number.isFinite(s.camera.rotX)) state.rotation.x = s.camera.rotX;
+    if (Number.isFinite(s.camera.rotY)) state.rotation.y = s.camera.rotY;
+    if (Number.isFinite(s.camera.zoom)) {
+      state.zoom = Math.max(0.1, Math.min(5.0, s.camera.zoom));
+    }
+  }
+
+  // Sync DOM controls
+  els.geoSelect.value = s.geometry;
+  els.stlControls.classList.toggle('hidden', s.geometry !== 'custom-stl');
+  els.torusControls.style.display = s.geometry.includes('torus') ? 'block' : 'none';
+  els.innerInput.value = String(s.innerRadius);
+  els.valInner.value = String(s.innerRadius);
+  els.torusRInput.value = String(s.torusR);
+  els.valTorusR.value = String(s.torusR);
+  els.torusRadiusInput.value = String(s.torusr);
+  els.valTorusRadius.value = String(s.torusr);
+
+  els.nInput.value = String(s.n);
+  els.valN.value = String(s.n);
+  els.calcNeighborsInput.max = String(maxNeighbors);
+  els.calcNeighborsInput.value = String(clampedCalcKnn);
+  els.valCalcNeighbors.value = String(clampedCalcKnn);
+  els.neighborsInput.max = String(maxNeighbors);
+  els.neighborsInput.value = String(clampedShowKnn);
+  els.valNeighbors.value = String(clampedShowKnn);
+
+  els.optimizerSelect.value = s.optimizerType;
+  els.tauInput.value = String(s.tau);
+  els.valTau.value = s.tau.toFixed(2);
+  els.lrInput.value = String(s.lr);
+  els.valLr.value = String(s.lr);
+
+  els.mode.value = s.targetMode;
+  els.targetGroup.style.display = s.targetMode === 'target' ? 'flex' : 'none';
+  els.targetInput.value = String(s.targetVal);
+  els.valTarget.value = s.targetVal.toFixed(1);
+
+  const forceScale = 0.01;
+  const sliderVal =
+    Math.sign(s.interaction) * Math.log10(Math.abs(s.interaction) / forceScale + 1);
+  els.forceInput.value = String(sliderVal);
+  els.forceTextInput.value =
+    s.interaction === 0 ? '0.0' : String(Number(s.interaction.toPrecision(3)));
+
+  els.customInput.value = s.customFormula;
+  els.chkAutoRotate.checked = state.autoRotate;
+  els.chkTriangulation.checked = state.showTriangulation;
+  els.chkSolidFill.checked = state.showSolidFill;
+  els.radiusInput.value = String(s.neighborRadius);
+  els.valRadius.value = s.neighborRadius.toFixed(2);
+  els.statsSelect.value = s.statsMode;
+  els.matrixPermSelect.value = s.matrixPerm;
+  els.matrixPermGroup.style.display = s.statsMode === 'matrix' ? 'flex' : 'none';
+
+  if (structural || !state.points) {
+    setTraining(false);
+    resetPoints();
+  } else {
+    state.optimizer = createOptimizer();
+  }
+  draw();
+}
+
 async function init() {
   try {
     await tf.ready();
     els.loading.classList.add('hidden');
     setupEventListeners();
-    resetPoints();
     resizeCanvas();
+    expConfig = createExperimentConfig({
+      slug: 'geometric-entropy',
+      version: 1,
+      schema: CONFIG_SCHEMA,
+      presets: PRESETS,
+      getState: readDomState,
+      applyState: applyDomState,
+      isRunning: () => state.isTraining,
+      onVisibilityPause: () => setTraining(false),
+      onVisibilityResume: () => setTraining(true),
+      onLaunchFlags: ({ autoplay, warmup }) => {
+        if (warmup > 0) {
+          const steps = Math.min(warmup, 500);
+          for (let i = 0; i < steps; i++) trainStep(true);
+          draw();
+          updateUI();
+        }
+        if (autoplay === true) {
+          setTraining(true);
+        } else if (autoplay === false) {
+          setTraining(false);
+        }
+      },
+    });
     setupWebXR();
     animate();
   } catch (err) {
