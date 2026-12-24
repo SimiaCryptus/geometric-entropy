@@ -1,145 +1,73 @@
 # Geometric Entropy Lab
 
-> **A continuous analogue of the Erdős distinct-distance problem** — points
-> arranged on a manifold to extremize the entropy of their pairwise distances,
-> yielding highly symmetric, self-organizing configurations you can watch
-> assemble in real time.
+> **A continuous analogue of the Erdős distinct-distance problem** — scatter points across a curved 3D manifold and watch TensorFlow.js rearrange them in real time to maximize, minimize, or target the Shannon entropy of their pairwise-distance kernel densities.
 
-Scatter a handful of points across a shape — a sphere, a torus, a cube, or any mesh you
-care to upload — and let them rearrange themselves until the _diversity_ of
-their pairwise distances is as large (or as small) as the geometry allows.
-The result is a small, meditative instrument for watching order emerge from
-randomness.
+Instead of counting discrete distances like Paul Erdős's classic combinatorial puzzle, this interactive lab treats local neighborhood crowdedness as a smooth probability distribution and optimizes its information-theoretic entropy directly on 12 manifolds (sphere, torus, cube, saddle, shells, or any uploaded STL mesh).
 
 ---
 
-## The Idea, in Plain Terms
+## What You're Seeing (Quick Visual Guide)
 
-There is a classical question from the mathematician Paul Erdős: if you
-scatter $n$ points on a flat plane, how many _distinct_ distances between
-pairs must you unavoidably create? It's a counting problem with a discrete,
-combinatorial flavor — you tally distances and ask for a lower bound.
-That same Erdős problem surfaces, wearing very different clothes, elsewhere in
-this collection: the **Pentagon Lattice Geometry** work connects it to
-golden-ratio arithmetic acting as a "degeneracy engine," and the **No-Three-in-Line
-Lab** plays a cousin of it as a live optimization. Here we take the _continuous_
-route.
-
-This lab plays the _continuous_ version of the same game. Instead of counting
-how many different distances appear, we treat the whole collection of
-pairwise distances as a probability distribution — a smeared-out histogram of
-"how far apart are things, typically?" — and then we ask the points to
-rearrange themselves so that this distribution is as spread-out and diverse
-as possible. The mathematical measure of that spread is **Shannon entropy**,
-the same quantity information theory uses to describe uncertainty or surprise.
-
-In short: high entropy means the points have found a maximally
-_distance-diverse_ arrangement, one where the manifold's geometry is being
-used to its fullest. Low entropy means they've huddled together into
-something monotonous and clustered. You can dial the target anywhere in
-between.
-
-It turns out that maximizing this quantity spreads points apart into elegant,
-even packings; minimizing it pulls them into tight knots; and asking for a
-specific target value lets you settle the system at a chosen level of
-"interesting-ness." Watching that happen — points nudging one another across
-the surface of a torus until they lock into a lattice — is genuinely
-hypnotic.
+- **3D Manifold & Points:** Each glowing dot is a point constrained to the selected surface or shell. Color encodes relative local kernel density — **cyan** marks isolated points and **magenta** marks crowded hotspots.
+- **Geodesic Wireframe & Links:** Optional spherical Delaunay triangulation (`Show Triangulation` / `Solid Fill`) and neighbor edges (`Show k-NN` / `Link Radius`) reveal the emerging lattice symmetry and coordination.
+- **Live Stats Panel (Right Side):** Switch between the 20-bin **Density Histogram** (watching crowdedness equalize or split) and the **Point-Pair Distance Matrix** (colored cyan = near, magenta = far, with Spectral Fiedler and Greedy NN reordering to expose cluster blocks).
+- **Top HUD Telemetry:** Displays live Shannon entropy $H$ (bounded above by $\ln N$) alongside the optimization step counter.
 
 ---
 
-## What You Actually Do
+## Try These First (3 Signature Recipes)
 
-The interface is deliberately hands-on, and most of the fun comes from
-fiddling. A few of the knobs worth knowing about:
+Open **⚙ Settings** (`S` or `,`), load a recipe below, and press `Space` (or **▶ Start**):
 
-- **Pick a geometry.** A sphere is the natural starting point, but there's a
-  whole menagerie: spherical shells, cubes, cylinders, cones, saddles
-  (those Pringles-chip hyperbolic surfaces), and tori. You can even upload an
-  arbitrary 3D model as an STL file and let the points colonize its surface.
-- **Choose a goal.** Maximize the entropy, minimize it, match a specific
-  target value, or run in a neutral mode where the points simply respect the
-  shape without any entropy pressure at all.
-- **Set the population.** Anywhere from a couple of points to several
-  thousand — small counts reveal crisp symmetry, large counts reveal texture.
-- **Add a force, if you like.** An optional interaction lets points repel one
-  another (like charged particles) or attract (like gravity), layered on top
-  of the entropy objective for extra character. The adventurous can even type
-  in their own custom formula.
-- **Press Start, and watch.** The points glow from cyan (isolated,
-  lonely) to magenta (crowded, clustered), so the emerging structure paints
-  itself as it settles. You can drag to rotate, scroll to zoom, and let the
-  view auto-spin while a live histogram tracks the distribution underneath.
-
-When you find an arrangement you like, you can copy the coordinates or export
-the whole thing as a 3D-printable mesh.
+| Recipe | Settings | What to Watch For |
+| --- | --- | --- |
+| **Geodesic Dome Relaxation** | `Simulation → Presets → Geodesic Mesh` (`Sphere`, $N=120$, $\tau=0.35$, `Adam`, `Maximize Entropy`, Triangulation + Solid Fill on) | Entropy $H$ climbs smoothly toward $\ln(120) \approx 4.787$ as magenta clumps dissolve and jagged triangles relax into a nearly uniform geodesic mesh. |
+| **Optimizer Fingerprinting** | `Sphere`, $N=50$, $\tau=0.5$, `Maximize Entropy`, `Show Triangulation` on — compare `Adam` vs. `L-BFGS` from a fresh **↺ Reset** | Both optimizers hit the exact same entropy ceiling $\ln(50) \approx 3.912$, yet land on visibly distinct point-cloud symmetries because the optimum is wildly degenerate. |
+| **Spectral Cluster X-Ray** | `Simulation → Presets → Cluster Matrix` (`Spherical Shell`, $r_{\text{in}}=0.55$, $N=60$, `Minimize Entropy`, Distance Matrix + `Spectral (Fiedler)` ordering) | Points split into dense magenta knots and lonely cyan outliers while the reordered distance matrix snaps into crisp cyan cluster blocks along the diagonal. |
 
 ---
 
-## Why It's Interesting
+## How It Works (Intuition & Core Math)
 
-Here is the part that genuinely delighted me, and the reason I think the lab
-is worth more than a passing glance.
+Given $N$ points $X = [x_1, \dots, x_N]^\top$ projected onto a manifold $\mathcal{M} \subset \mathbb{R}^3$, the lab computes the pairwise squared Euclidean distance matrix $D$ via the Gram matrix $G = X X^\top$:
 
-The maximum achievable entropy for $N$ points is exactly $\ln N$ — a clean,
-universal ceiling from information theory, reached when every point sees the
-same "crowdedness" as every other. Empirically, the maximizer climbs to this
-value on _every_ geometry I've tried, from spheres to saddles to uploaded
-meshes. So far, so tidy.
+$$D_{ij} = \|x_i - x_j\|_2^2 = \|x_i\|_2^2 + \|x_j\|_2^2 - 2\, x_i^\top x_j$$
 
-But the _condition_ for reaching that ceiling is wildly underdetermined. The
-objective only insists that every point be locally as crowded as its
-neighbors; it says nothing about _where_ the points actually sit. On a curved
-surface there is typically a vast, continuous family of arrangements — a
-whole landscape of them — all achieving the identical maximum entropy. The
-problem, in optimization terms, is _sparse_: countless distinct-looking
-configurations sit at the same summit.
+Each point's local crowdedness $\rho_i$ is measured by a Gaussian kernel of temperature $\tau > 0$ (optionally masked to its $k$ nearest neighbors), normalized into a probability vector $p$, and scored by its Shannon entropy $H$:
 
-And this is where it gets charming. Because the optimum is so degenerate, the
-_route_ the solver takes decides _which_ summit it lands on. The lab offers
-three different optimization strategies, and each one, run on the very same
-problem, reliably produces a visibly different arrangement:
+$$\rho_i = \sum_{j=1}^{N} \exp\!\left(-\frac{D_{ij}}{\tau}\right), \qquad p_i = \frac{\rho_i}{\sum_{m=1}^{N} \rho_m}, \qquad H(X) = -\sum_{i=1}^{N} p_i \ln p_i$$
 
-- one tends toward noisy, isotropic, lattice-like packings;
-- another carves out smoother, curvature-aligned structures;
-- the third snaps quickly into crystalline, near-perfect symmetry.
+Because $0 \le H(X) \le \ln N$, maximizing $H$ drives every point toward equal local density ($\rho_1 = \dots = \rho_N$). Crucially, this condition is underdetermined on a 2D surface: a vast continuum of distinct arrangements achieves the identical ceiling $\ln N$, so the optimizer's trajectory (`Adam`, `L-BFGS`, or `QQN`) determines *which* summit it lands on — a phenomenon shared with the sibling **Constrained Mesh Enclosure** and **Dihedral Attractors** labs. Optional pairwise forces ($1/r^2$ repulsion or $r^2$ attraction) and live custom TensorFlow.js potentials can be layered onto the loss at any time.
 
-In other words, the final shape is a kind of _fingerprint_ of the method that
-produced it. The entropy number itself is uninformative — every optimizer
-reports the same $\ln N$ — but the _picture_ gives the game away. You can
-identify the optimizer just by looking at the point cloud. It is, I'll freely
-admit, a completely useless property; it's also one of the most delightful
-small surprises I've stumbled into, and the lab is a convenient place to play
-with it.
-This is the same "optimizer fingerprinting" effect that animates the sibling
-**Constrained Mesh Enclosure Lab** and the **Dihedral Attractors** lab. All
-three are built on the same recipe — scatter points, define an energy, flow
-downhill — and all three exploit the fact that when many configurations tie for
-best, the optimizer's dynamics become the tiebreaker. If you find the effect
-intriguing here, the mesh lab shows it in a _constrained_ setting, where an
-exact collision wall adds sharp corners that further distinguish the methods.
+For step-by-step intuition, UI decoding, and five guided labs, read [docs/education/01-background.md](docs/education/01-background.md). For exact equations, all 12 manifold projections, optimizer internals, and a prose-vs.-code discrepancy audit, see [docs/algorithm-and-math.md](docs/algorithm-and-math.md).
 
 ---
 
-## Who Might Enjoy This
+## Documentation & Exploration Map
 
-I built it for the joy of it, but a few audiences may find it genuinely
-useful:
+| Resource | Purpose | Link |
+| --- | --- | --- |
+| **Background & Hands-On Labs** | Plain-language intuition, visual & control-panel decoder, gentle math, and 5 Predict → Observe → Explain labs | [docs/education/01-background.md](docs/education/01-background.md) |
+| **Algorithm & Math Specification** | Code-grounded equations, 12 manifold projections, TFJS autodiff/optimizers, parameter table, pseudocode, and discrepancy audit | [docs/algorithm-and-math.md](docs/algorithm-and-math.md) |
+| **Narrated Demo Video Series** | 5-episode walkthrough covering spherical entropy, curved manifolds, forces/custom potentials, optimizer fingerprinting, and matrix export | [demo/series/index.html](demo/series/index.html) |
+| **Mathematical Glossary** | Site-wide interactive definitions for manifolds, Shannon entropy, Gram matrices, Delaunay triangulation, and spectral ordering | [../../glossary/index.html](../../glossary/index.html) |
 
-- **The mathematically curious**, who want an intuitive, visual feel for
-  entropy, distance distributions, and the surprising Erdős-flavored geometry
-  lurking behind them — no equations required to appreciate the show.
-- **Students and educators**, as a hands-on demonstration of optimization,
-  symmetry, and the difference between a well-posed and a sparse objective.
-- **Artists and designers**, who want even, organic point distributions
-  draped over an arbitrary surface — stipple patterns, sampling schemes, or
-  simply attractive procedural geometry to export and print.
-- **Practitioners of optimization**, for whom the "optimizer fingerprinting"
-  behavior is a vivid, tactile illustration of how algorithm dynamics shape
-  the solutions they find on a degenerate landscape.
+---
 
-None of it requires installing anything; it runs entirely in a modern
-browser. Pick a shape, press Start, and see what falls out.
+## Running Locally
 
-I'm looking forward to feedback, and I have some more interesting plans for
-this tool. More soon, I hope — enjoy!
+The lab runs entirely in the browser with no build step required (TensorFlow.js and `d3-geo-voronoi` load from CDN). Serve the `Math/` root over any static HTTP server so shared stylesheets and scripts (`../../css/`, `../../js/`) resolve cleanly:
+
+```bash
+# From Math/
+npx serve .
+# Then open http://localhost:3000/experiments/geometric-entropy/
+```
+
+To run the Playwright E2E demo suite:
+
+```bash
+cd experiments/geometric-entropy/e2e
+npm install
+npx playwright test
+```
