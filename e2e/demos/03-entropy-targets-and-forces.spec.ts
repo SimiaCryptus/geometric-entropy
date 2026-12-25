@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
+  closeSettings,
   demoClick,
   demoSelect,
   demoSweepSlider,
@@ -7,7 +8,6 @@ import {
   installDemoCursor,
   openLab,
   readEntropy,
-  scrollToTop,
   setTraining,
   setupEpisode,
   showIntroSplash,
@@ -82,12 +82,11 @@ test("Episode 3: Entropy targets, interaction forces, and custom TensorFlow pote
   // 1. Minimize Entropy
   await narrator.speakDuring(page, NARRATION.minimize, async () => {
     await demoSelect(page, page.locator("#opt-target"), "minimize", paced, 300);
+    await closeSettings(page, paced, 180);
     await setTraining(page, true, paced, 250);
-    await scrollToTop(page);
     await waitForTrainingSteps(page, 36);
   });
   await setTraining(page, false, paced, 150);
-  await scrollToTop(page);
   const minEntropy = await readEntropy(page);
   await demo.capture(
     page,
@@ -104,12 +103,11 @@ test("Episode 3: Entropy targets, interaction forces, and custom TensorFlow pote
       durationMs: 550,
       pauseAfterMs: 200,
     });
+    await closeSettings(page, paced, 180);
     await setTraining(page, true, paced, 250);
-    await scrollToTop(page);
     await waitForTrainingSteps(page, 36);
   });
   await setTraining(page, false, paced, 150);
-  await scrollToTop(page);
   const targetEntropy = await readEntropy(page);
   await demo.capture(
     page,
@@ -126,12 +124,11 @@ test("Episode 3: Entropy targets, interaction forces, and custom TensorFlow pote
       durationMs: 550,
       pauseAfterMs: 200,
     });
+    await closeSettings(page, paced, 180);
     await setTraining(page, true, paced, 250);
-    await scrollToTop(page);
     await waitForTrainingSteps(page, 32);
   });
   await setTraining(page, false, paced, 150);
-  await scrollToTop(page);
   const interactionText =
     (await page.locator("#metric-interaction").textContent())?.trim() ?? "0";
   expect(parseFloat(interactionText)).toBeGreaterThan(0);
@@ -157,12 +154,11 @@ test("Episode 3: Entropy targets, interaction forces, and custom TensorFlow pote
       paced,
       250,
     );
+    await closeSettings(page, paced, 180);
     await setTraining(page, true, paced, 250);
-    await scrollToTop(page);
     await waitForTrainingSteps(page, 40);
   });
   await setTraining(page, false, paced, 150);
-  await scrollToTop(page);
   await demo.capture(
     page,
     "04-custom-equatorial-potential",

@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
 import {
+  closeSettings,
   demoSelect,
   demoSweepSlider,
+  ensureControlVisible,
   installDemoCursor,
   openLab,
-  scrollToTop,
   setNumberInput,
   setTraining,
   setupEpisode,
@@ -76,18 +77,18 @@ test("Episode 5: Point-pair distance matrix permutations and STL export", async 
 
   await openLab(page, appUrl);
   await setNumberInput(page, "#val-n", "48", paced, 150);
+  await closeSettings(page, paced, 150);
 
   await narrator.say(page, NARRATION.intro);
 
   // Train briefly and switch to Distance Matrix (unordered)
   await narrator.speakDuring(page, NARRATION.matrixUnordered, async () => {
     await setTraining(page, true, paced, 200);
-    await scrollToTop(page);
     await waitForTrainingSteps(page, 36);
     await setTraining(page, false, paced, 150);
     await demoSelect(page, page.locator("#stats-select"), "matrix", paced, 300);
     await expect(page.locator("#matrix-perm-group")).toBeVisible();
-    await scrollToTop(page);
+    await closeSettings(page, paced, 180);
   });
   await demo.capture(
     page,
@@ -105,7 +106,7 @@ test("Episode 5: Point-pair distance matrix permutations and STL export", async 
       paced,
       350,
     );
-    await scrollToTop(page);
+    await closeSettings(page, paced, 180);
   });
   await demo.capture(
     page,
@@ -123,7 +124,7 @@ test("Episode 5: Point-pair distance matrix permutations and STL export", async 
       paced,
       350,
     );
-    await scrollToTop(page);
+    await closeSettings(page, paced, 180);
   });
   await demo.capture(
     page,
@@ -138,9 +139,13 @@ test("Episode 5: Point-pair distance matrix permutations and STL export", async 
       durationMs: 550,
       pauseAfterMs: 250,
     });
+    await ensureControlVisible(page, "#btn-copy", paced);
     await expect(page.locator("#btn-copy")).toBeVisible();
     await expect(page.locator("#btn-stl")).toBeVisible();
-    await scrollToTop(page);
+    if (paced) {
+      await page.waitForTimeout(350);
+    }
+    await closeSettings(page, paced, 180);
   });
   await demo.capture(
     page,

@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 import {
+  closeSettings,
   demoOrbitCanvas,
   demoSetCheckbox,
   installDemoCursor,
   openLab,
   readEntropy,
-  scrollToTop,
   setTraining,
   setupEpisode,
   showIntroSplash,
@@ -88,7 +88,6 @@ test("Episode 1: Spherical entropy maximization and geodesic triangulation", asy
 
   await narrator.speakDuring(page, NARRATION.start, async () => {
     await setTraining(page, true, paced, 300);
-    await scrollToTop(page);
     await waitForTrainingSteps(page, 40);
   });
 
@@ -97,7 +96,6 @@ test("Episode 1: Spherical entropy maximization and geodesic triangulation", asy
 
   await narrator.say(page, NARRATION.converged);
   await setTraining(page, false, paced, 200);
-  await scrollToTop(page);
   await demo.capture(
     page,
     "02-converged-sphere",
@@ -108,7 +106,7 @@ test("Episode 1: Spherical entropy maximization and geodesic triangulation", asy
   await narrator.speakDuring(page, NARRATION.triangulation, async () => {
     await demoSetCheckbox(page, "#chk-triangulation", true, paced, 300);
     await demoSetCheckbox(page, "#chk-solid-fill", true, paced, 300);
-    await scrollToTop(page);
+    await closeSettings(page, paced, 200);
   });
   await demo.capture(
     page,

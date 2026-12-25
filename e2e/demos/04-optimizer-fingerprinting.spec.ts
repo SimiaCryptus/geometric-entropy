@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
 import {
+  closeSettings,
   demoClick,
   demoSelect,
   demoSweepSlider,
   installDemoCursor,
   openLab,
   readEntropy,
-  scrollToTop,
   setNumberInput,
   setTraining,
   setupEpisode,
@@ -78,6 +78,7 @@ test("Episode 4: Comparing Adam, QQN, and L-BFGS fingerprints on the same entrop
 
   await openLab(page, appUrl);
   await setNumberInput(page, "#val-n", "60", paced, 150);
+  await closeSettings(page, paced, 150);
 
   await narrator.say(page, NARRATION.intro);
 
@@ -87,12 +88,11 @@ test("Episode 4: Comparing Adam, QQN, and L-BFGS fingerprints on the same entrop
       durationMs: 450,
       pauseAfterMs: 150,
     });
+    await closeSettings(page, paced, 180);
     await setTraining(page, true, paced, 250);
-    await scrollToTop(page);
     await waitForTrainingSteps(page, 36);
   });
   await setTraining(page, false, paced, 150);
-  await scrollToTop(page);
   const adamEntropy = await readEntropy(page);
   expect(adamEntropy).toBeGreaterThan(4.0);
   await demo.capture(
@@ -106,12 +106,11 @@ test("Episode 4: Comparing Adam, QQN, and L-BFGS fingerprints on the same entrop
   await narrator.speakDuring(page, NARRATION.qqn, async () => {
     await demoClick(page, page.locator("#btn-reset"), paced, 250);
     await demoSelect(page, page.locator("#opt-optimizer"), "qqn", paced, 300);
+    await closeSettings(page, paced, 180);
     await setTraining(page, true, paced, 250);
-    await scrollToTop(page);
     await waitForTrainingSteps(page, 28);
   });
   await setTraining(page, false, paced, 150);
-  await scrollToTop(page);
   const qqnEntropy = await readEntropy(page);
   expect(qqnEntropy).toBeGreaterThan(4.0);
   await demo.capture(
@@ -125,12 +124,11 @@ test("Episode 4: Comparing Adam, QQN, and L-BFGS fingerprints on the same entrop
   await narrator.speakDuring(page, NARRATION.lbfgs, async () => {
     await demoClick(page, page.locator("#btn-reset"), paced, 250);
     await demoSelect(page, page.locator("#opt-optimizer"), "lbfgs", paced, 300);
+    await closeSettings(page, paced, 180);
     await setTraining(page, true, paced, 250);
-    await scrollToTop(page);
     await waitForTrainingSteps(page, 24);
   });
   await setTraining(page, false, paced, 150);
-  await scrollToTop(page);
   const lbfgsEntropy = await readEntropy(page);
   expect(lbfgsEntropy).toBeGreaterThan(4.0);
   await demo.capture(
@@ -146,12 +144,11 @@ test("Episode 4: Comparing Adam, QQN, and L-BFGS fingerprints on the same entrop
       durationMs: 550,
       pauseAfterMs: 200,
     });
+    await closeSettings(page, paced, 180);
     await setTraining(page, true, paced, 200);
-    await scrollToTop(page);
     await waitForTrainingSteps(page, 18);
   });
   await setTraining(page, false, paced, 150);
-  await scrollToTop(page);
   await demo.capture(
     page,
     "04-low-temperature-tau",

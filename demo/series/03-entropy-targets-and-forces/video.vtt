@@ -1,22 +1,22 @@
 WEBVTT
 
 1
-00:00:03.544 --> 00:00:14.264
+00:00:03.759 --> 00:00:14.479
 Maximizing entropy is only one mode. We can also minimize entropy to form tight clusters, dial in an exact target entropy, or layer physical forces.
 
 2
-00:00:14.719 --> 00:00:24.159
+00:00:14.940 --> 00:00:24.380
 Switch Optimization Target to Minimize Entropy and start training. Instead of spreading out, points collapse together into dense magenta knots.
 
 3
-00:00:26.848 --> 00:00:36.048
+00:00:27.633 --> 00:00:36.833
 Now choose Match Target Entropy and set the target slider to three point six. The solver balances spread and clustering to hit that exact level.
 
 4
-00:00:38.600 --> 00:00:47.480
+00:00:40.158 --> 00:00:49.038
 Reset the sphere, switch to Neutral mode, and dial Interaction Force negative to add inverse-square Coulomb repulsion without any entropy term.
 
 5
-00:00:50.281 --> 00:01:00.841
+00:00:53.791 --> 00:01:04.351
 Finally, combine Maximize Entropy with a custom TensorFlow formula that penalizes y squared, herding all fifty evenly spaced points into an equatorial band.
 

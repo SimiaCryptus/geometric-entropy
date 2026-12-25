@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 import {
+  closeSettings,
   demoOrbitCanvas,
   demoSelect,
   demoSweepSlider,
   installDemoCursor,
   openLab,
-  scrollToTop,
   setNumberInput,
   setTraining,
   setupEpisode,
@@ -77,6 +77,7 @@ test("Episode 2: Optimizing geometric entropy across curved manifolds", async ({
 
   await openLab(page, appUrl);
   await setNumberInput(page, "#val-n", "64", paced, 150);
+  await closeSettings(page, paced, 150);
 
   await narrator.say(page, NARRATION.intro);
 
@@ -91,17 +92,15 @@ test("Episode 2: Optimizing geometric entropy across curved manifolds", async ({
       durationMs: 500,
       pauseAfterMs: 200,
     });
-    await scrollToTop(page);
+    await closeSettings(page, paced, 180);
   });
 
   await narrator.speakDuring(page, NARRATION.torusTrain, async () => {
     await setTraining(page, true, paced, 250);
-    await scrollToTop(page);
     await waitForTrainingSteps(page, 36);
     await demoOrbitCanvas(page, 0.35, 0.5, 0.45, 0.32, paced, 250);
   });
   await setTraining(page, false, paced, 150);
-  await scrollToTop(page);
   await demo.capture(
     page,
     "01-torus-optimized",
@@ -111,13 +110,12 @@ test("Episode 2: Optimizing geometric entropy across curved manifolds", async ({
 
   await narrator.speakDuring(page, NARRATION.saddle, async () => {
     await demoSelect(page, page.locator("#geo-select"), "saddle", paced, 350);
+    await closeSettings(page, paced, 180);
     await setTraining(page, true, paced, 250);
-    await scrollToTop(page);
     await waitForTrainingSteps(page, 36);
     await demoOrbitCanvas(page, 0.35, 0.5, 0.48, 0.35, paced, 250);
   });
   await setTraining(page, false, paced, 150);
-  await scrollToTop(page);
   await demo.capture(
     page,
     "02-hyperbolic-saddle",
@@ -131,12 +129,11 @@ test("Episode 2: Optimizing geometric entropy across curved manifolds", async ({
       durationMs: 550,
       pauseAfterMs: 200,
     });
+    await closeSettings(page, paced, 180);
     await setTraining(page, true, paced, 250);
-    await scrollToTop(page);
     await waitForTrainingSteps(page, 36);
   });
   await setTraining(page, false, paced, 150);
-  await scrollToTop(page);
   await demo.capture(
     page,
     "03-spherical-shell",
