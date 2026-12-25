@@ -1,22 +1,22 @@
 WEBVTT
 
 1
-00:00:08.496 --> 00:00:19.776
+00:00:07.787 --> 00:00:19.067
 Here is the lab's most surprising discovery: maximum entropy is wildly underdetermined. Many distinct shapes reach the exact same ceiling, natural log of N.
 
 2
-00:00:20.233 --> 00:00:29.513
+00:00:19.523 --> 00:00:28.803
 Let's turn on four nearest-neighbor edges and run Adam on sixty points. Adam climbs to the ceiling with a slightly organic, isotropic packing.
 
 3
-00:00:35.920 --> 00:00:46.640
+00:00:32.348 --> 00:00:43.068
 Now reset and switch the optimizer to QQN, a quadratic quasi-Newton solver. It reaches the same entropy value, yet carves a noticeably smoother structure.
 
 4
-00:00:53.007 --> 00:01:06.847
+00:00:47.364 --> 00:01:01.204
 Reset once more and select L-BFGS. Using second-order curvature history, L-BFGS snaps rapidly into a crisp, crystalline arrangement—a visual fingerprint of the optimizer.
 
 5
-00:01:13.212 --> 00:01:21.932
+00:01:05.454 --> 00:01:14.174
 Adjusting Temperature tau tunes the Gaussian kernel's reach, letting you shift from sharp local neighbor repulsion to broader global symmetry.
 

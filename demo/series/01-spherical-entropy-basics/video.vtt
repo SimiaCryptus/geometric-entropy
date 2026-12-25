@@ -1,22 +1,22 @@
 WEBVTT
 
 1
-00:00:04.600 --> 00:00:15.960
+00:00:03.789 --> 00:00:15.149
 Geometric Entropy turns the Erdős distinct-distance problem continuous. Fifty random points sit on a unit sphere, colored cyan where isolated and magenta where crowded.
 
 2
-00:00:16.981 --> 00:00:27.541
+00:00:16.078 --> 00:00:26.638
 Press Start Training to maximize the Shannon entropy of pairwise Gaussian densities. Watch the crowded knots dissolve as entropy climbs toward the natural log of fifty.
 
 3
-00:00:28.161 --> 00:00:37.441
+00:00:27.273 --> 00:00:36.553
 As local densities equalize across the sphere, the density histogram on the right tightens and the points settle into an even, self-organized packing.
 
 4
-00:00:41.750 --> 00:00:49.830
+00:00:39.439 --> 00:00:47.519
 Enable Spherical Delaunay Triangulation and Solid Fill to reveal the geodesic polyhedral mesh formed by the optimized points.
 
 5
-00:00:50.884 --> 00:00:58.724
+00:00:48.499 --> 00:00:56.339
 Drag directly on the canvas to orbit the three-dimensional mesh and inspect its near-uniform triangular facets from every angle.
 
