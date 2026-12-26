@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "slug": "02-manifolds-and-geometries",
+  "title": "Episode 2 — Exploring Curved Manifolds",
+  "projectName": "geometric-entropy",
+  "generatedAt": "2026-12-26T19:38:22.124Z",
+  "stats": {
+    "sectionsTotal": 1,
+    "sectionsPassed": 1,
+    "sectionsFailed": 0,
+    "screenshots": 3
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "ttsProvider": "preserved",
+    "durationSec": 70.96,
+    "cueCount": 0
+  },
+  "sections": [
+    {
+      "title": "Episode 2: Optimizing geometric entropy across curved manifolds",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "narration",
+          "text": "Because geometric entropy uses Euclidean pairwise distances, the same objective works on any manifold—spheres, tori, saddles, cubes, and thick shells."
+        },
+        {
+          "kind": "narration",
+          "text": "Switch Geometry to Torus Surface. Dedicated major and minor radius sliders appear, letting us reshape the donut before starting optimization."
+        },
+        {
+          "kind": "narration",
+          "text": "Start training on the torus. Points glide around both the major ring and the minor tube until they tile the surface smoothly."
+        },
+        {
+          "kind": "screenshot",
+          "text": "64 points evenly distributed across a torus surface (R = 1.0, r = 0.35).",
+          "imageRelPath": "screenshots/01-01-torus-optimized.webp",
+          "alt": "64 points evenly distributed across a torus surface (R = 1.0, r = 0.35).",
+          "config": {
+            "label": "64 points evenly distributed across a torus surface (R = 1.0, r = 0.35).",
+            "experimentSlug": "geometric-entropy",
+            "url": "../../../index.html#geo=torus&tR=1&tr=0.35&n=64",
+            "autoplayUrl": "../../../index.html?autoplay=1#geo=torus&tR=1&tr=0.35&n=64",
+            "paramsDiff": {
+              "geometry": "torus",
+              "torusR": 1,
+              "torusr": 0.35,
+              "n": 64
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "geometric-entropy",
+              "v": 1,
+              "params": {
+                "geometry": "torus",
+                "torusR": 1,
+                "torusr": 0.35,
+                "n": 64
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Next, select the Hyperbolic Saddle. Even on this negatively curved Pringles-shaped surface, entropy maximization spreads points evenly from core to boundary."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Entropy-maximized point cloud on the hyperbolic paraboloid saddle (z = x² - y²).",
+          "imageRelPath": "screenshots/02-02-hyperbolic-saddle.webp",
+          "alt": "Entropy-maximized point cloud on the hyperbolic paraboloid saddle (z = x² - y²).",
+          "config": {
+            "label": "Entropy-maximized point cloud on the hyperbolic paraboloid saddle (z = x² - y²).",
+            "experimentSlug": "geometric-entropy",
+            "url": "../../../index.html#geo=saddle&tR=1&tr=0.35&n=64",
+            "autoplayUrl": "../../../index.html?autoplay=1#geo=saddle&tR=1&tr=0.35&n=64",
+            "paramsDiff": {
+              "geometry": "saddle",
+              "torusR": 1,
+              "torusr": 0.35,
+              "n": 64
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "geometric-entropy",
+              "v": 1,
+              "params": {
+                "geometry": "saddle",
+                "torusR": 1,
+                "torusr": 0.35,
+                "n": 64
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Finally, switch to a Spherical Shell and tune its inner radius. Points now organize across a three-dimensional volume between two concentric spheres."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Points organizing through a 3D spherical shell with inner radius 0.45.",
+          "imageRelPath": "screenshots/03-03-spherical-shell.webp",
+          "alt": "Points organizing through a 3D spherical shell with inner radius 0.45.",
+          "config": {
+            "label": "Points organizing through a 3D spherical shell with inner radius 0.45.",
+            "experimentSlug": "geometric-entropy",
+            "url": "../../../index.html#geo=shell&ir=0.45&tR=1&tr=0.35&n=64",
+            "autoplayUrl": "../../../index.html?autoplay=1#geo=shell&ir=0.45&tR=1&tr=0.35&n=64",
+            "paramsDiff": {
+              "geometry": "shell",
+              "innerRadius": 0.45,
+              "torusR": 1,
+              "torusr": 0.35,
+              "n": 64
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "geometric-entropy",
+              "v": 1,
+              "params": {
+                "geometry": "shell",
+                "innerRadius": 0.45,
+                "torusR": 1,
+                "torusr": 0.35,
+                "n": 64
+              }
+            }
+          }
+        }
+      ],
+      "durationMs": 58761
+    }
+  ]
+}

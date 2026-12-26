@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "slug": "01-spherical-entropy-basics",
+  "title": "Episode 1 — Spherical Entropy & Self-Organization",
+  "projectName": "geometric-entropy",
+  "generatedAt": "2026-12-26T19:37:21.877Z",
+  "stats": {
+    "sectionsTotal": 1,
+    "sectionsPassed": 1,
+    "sectionsFailed": 0,
+    "screenshots": 4
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "ttsProvider": "preserved",
+    "durationSec": 61.64,
+    "cueCount": 0
+  },
+  "sections": [
+    {
+      "title": "Episode 1: Spherical entropy maximization and geodesic triangulation",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "narration",
+          "text": "Geometric Entropy turns the Erdős distinct-distance problem continuous. Fifty random points sit on a unit sphere, colored cyan where isolated and magenta where crowded."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Initial random distribution of 50 points on the unit sphere with uneven local density.",
+          "imageRelPath": "screenshots/01-01-initial-sphere.webp",
+          "alt": "Initial random distribution of 50 points on the unit sphere with uneven local density.",
+          "config": {
+            "label": "Initial random distribution of 50 points on the unit sphere with uneven local density.",
+            "experimentSlug": "geometric-entropy",
+            "url": "../../../index.html",
+            "autoplayUrl": "../../../index.html?autoplay=1",
+            "paramsDiff": {},
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "geometric-entropy",
+              "v": 1,
+              "params": {}
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Press Start Training to maximize the Shannon entropy of pairwise Gaussian densities. Watch the crowded knots dissolve as entropy climbs toward the natural log of fifty."
+        },
+        {
+          "kind": "narration",
+          "text": "As local densities equalize across the sphere, the density histogram on the right tightens and the points settle into an even, self-organized packing."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Optimized spherical packing after maximizing Shannon entropy (H = 3.9120 vs ceiling ln 50 ≈ 3.9120).",
+          "imageRelPath": "screenshots/02-02-converged-sphere.webp",
+          "alt": "Optimized spherical packing after maximizing Shannon entropy (H = 3.9120 vs ceiling ln 50 ≈ 3.9120).",
+          "config": {
+            "label": "Optimized spherical packing after maximizing Shannon entropy (H = 3.9120 vs ceiling ln 50 ≈ 3.9120).",
+            "experimentSlug": "geometric-entropy",
+            "url": "../../../index.html",
+            "autoplayUrl": "../../../index.html?autoplay=1",
+            "paramsDiff": {},
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "geometric-entropy",
+              "v": 1,
+              "params": {}
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Enable Spherical Delaunay Triangulation and Solid Fill to reveal the geodesic polyhedral mesh formed by the optimized points."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Spherical Delaunay triangulation and density-shaded solid fill exposing the geodesic mesh.",
+          "imageRelPath": "screenshots/03-03-delaunay-triangulation.webp",
+          "alt": "Spherical Delaunay triangulation and density-shaded solid fill exposing the geodesic mesh.",
+          "config": {
+            "label": "Spherical Delaunay triangulation and density-shaded solid fill exposing the geodesic mesh.",
+            "experimentSlug": "geometric-entropy",
+            "url": "../../../index.html#tri=1&fill=1",
+            "autoplayUrl": "../../../index.html?autoplay=1#tri=1&fill=1",
+            "paramsDiff": {
+              "showTriangulation": true,
+              "showSolidFill": true
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "geometric-entropy",
+              "v": 1,
+              "params": {
+                "showTriangulation": true,
+                "showSolidFill": true
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Drag directly on the canvas to orbit the three-dimensional mesh and inspect its near-uniform triangular facets from every angle."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Interactive 3D orbit revealing uniform facet spacing across the optimized sphere.",
+          "imageRelPath": "screenshots/04-04-orbited-mesh.webp",
+          "alt": "Interactive 3D orbit revealing uniform facet spacing across the optimized sphere.",
+          "config": {
+            "label": "Interactive 3D orbit revealing uniform facet spacing across the optimized sphere.",
+            "experimentSlug": "geometric-entropy",
+            "url": "../../../index.html#tri=1&fill=1",
+            "autoplayUrl": "../../../index.html?autoplay=1#tri=1&fill=1",
+            "paramsDiff": {
+              "showTriangulation": true,
+              "showSolidFill": true
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "geometric-entropy",
+              "v": 1,
+              "params": {
+                "showTriangulation": true,
+                "showSolidFill": true
+              }
+            }
+          }
+        }
+      ],
+      "durationMs": 31072
+    }
+  ]
+}

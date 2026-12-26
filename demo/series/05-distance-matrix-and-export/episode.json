@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "slug": "05-distance-matrix-and-export",
+  "title": "Episode 5 — Distance Matrix Ordering & Mesh Export",
+  "projectName": "geometric-entropy",
+  "generatedAt": "2026-12-26T19:40:36.191Z",
+  "stats": {
+    "sectionsTotal": 1,
+    "sectionsPassed": 1,
+    "sectionsFailed": 0,
+    "screenshots": 4
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "ttsProvider": "preserved",
+    "durationSec": 69.6,
+    "cueCount": 0
+  },
+  "sections": [
+    {
+      "title": "Episode 5: Point-pair distance matrix permutations and STL export",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "narration",
+          "text": "Beyond the density histogram, the lab includes a live point-pair distance matrix that visualizes every pairwise distance from cyan near neighbors to magenta antipodes."
+        },
+        {
+          "kind": "narration",
+          "text": "After optimizing forty-eight points on the sphere, switch the Stats Panel to Point-Pair Distance Matrix. In original random order, distances look like static noise."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Point-pair distance matrix in original unsorted point index order.",
+          "imageRelPath": "screenshots/01-01-matrix-unordered.webp",
+          "alt": "Point-pair distance matrix in original unsorted point index order.",
+          "config": {
+            "label": "Point-pair distance matrix in original unsorted point index order.",
+            "experimentSlug": "geometric-entropy",
+            "url": "../../../index.html#n=48&stats=matrix",
+            "autoplayUrl": "../../../index.html?autoplay=1#n=48&stats=matrix",
+            "paramsDiff": {
+              "n": 48,
+              "statsMode": "matrix"
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "geometric-entropy",
+              "v": 1,
+              "params": {
+                "n": 48,
+                "statsMode": "matrix"
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Select Greedy Nearest-Neighbor ordering. Reordering rows and columns pulls short cyan distances tightly along the diagonal, exposing local neighborhood structure."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Greedy Nearest-Neighbor permutation clustering short distances along the diagonal.",
+          "imageRelPath": "screenshots/02-02-matrix-greedy-nn.webp",
+          "alt": "Greedy Nearest-Neighbor permutation clustering short distances along the diagonal.",
+          "config": {
+            "label": "Greedy Nearest-Neighbor permutation clustering short distances along the diagonal.",
+            "experimentSlug": "geometric-entropy",
+            "url": "../../../index.html#n=48&stats=matrix&perm=greedy-nn",
+            "autoplayUrl": "../../../index.html?autoplay=1#n=48&stats=matrix&perm=greedy-nn",
+            "paramsDiff": {
+              "n": 48,
+              "statsMode": "matrix",
+              "matrixPerm": "greedy-nn"
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "geometric-entropy",
+              "v": 1,
+              "params": {
+                "n": 48,
+                "statsMode": "matrix",
+                "matrixPerm": "greedy-nn"
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Switch to Spectral Fiedler ordering, computed from the graph Laplacian. Smooth cyan bands and magenta blocks emerge, revealing the global symmetry of the sphere."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Spectral Fiedler Laplacian ordering revealing global antipodal and neighborhood blocks.",
+          "imageRelPath": "screenshots/03-03-matrix-spectral-fiedler.webp",
+          "alt": "Spectral Fiedler Laplacian ordering revealing global antipodal and neighborhood blocks.",
+          "config": {
+            "label": "Spectral Fiedler Laplacian ordering revealing global antipodal and neighborhood blocks.",
+            "experimentSlug": "geometric-entropy",
+            "url": "../../../index.html#n=48&stats=matrix&perm=spectral",
+            "autoplayUrl": "../../../index.html?autoplay=1#n=48&stats=matrix&perm=spectral",
+            "paramsDiff": {
+              "n": 48,
+              "statsMode": "matrix",
+              "matrixPerm": "spectral"
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "geometric-entropy",
+              "v": 1,
+              "params": {
+                "n": 48,
+                "statsMode": "matrix",
+                "matrixPerm": "spectral"
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Add a Neighbor Radius wireframe to inspect the spatial graph directly. When you find a favorite structure, copy its JSON coordinates or export a 3D-printable STL mesh."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Neighbor radius graph (r = 0.65) alongside the spectrally ordered distance matrix, ready for JSON or STL export.",
+          "imageRelPath": "screenshots/04-04-radius-graph-and-matrix.webp",
+          "alt": "Neighbor radius graph (r = 0.65) alongside the spectrally ordered distance matrix, ready for JSON or STL export.",
+          "config": {
+            "label": "Neighbor radius graph (r = 0.65) alongside the spectrally ordered distance matrix, ready for JSON or STL export.",
+            "experimentSlug": "geometric-entropy",
+            "url": "../../../index.html#n=48&nrad=0.65&stats=matrix&perm=spectral",
+            "autoplayUrl": "../../../index.html?autoplay=1#n=48&nrad=0.65&stats=matrix&perm=spectral",
+            "paramsDiff": {
+              "n": 48,
+              "neighborRadius": 0.65,
+              "statsMode": "matrix",
+              "matrixPerm": "spectral"
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "geometric-entropy",
+              "v": 1,
+              "params": {
+                "n": 48,
+                "neighborRadius": 0.65,
+                "statsMode": "matrix",
+                "matrixPerm": "spectral"
+              }
+            }
+          }
+        }
+      ],
+      "durationMs": 27831
+    }
+  ]
+}

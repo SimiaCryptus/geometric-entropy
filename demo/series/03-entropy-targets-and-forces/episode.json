@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "slug": "03-entropy-targets-and-forces",
+  "title": "Episode 3 — Entropy Targets, Forces & Custom Potentials",
+  "projectName": "geometric-entropy",
+  "generatedAt": "2026-12-26T19:39:15.042Z",
+  "stats": {
+    "sectionsTotal": 1,
+    "sectionsPassed": 1,
+    "sectionsFailed": 0,
+    "screenshots": 4
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "ttsProvider": "preserved",
+    "durationSec": 73.4,
+    "cueCount": 0
+  },
+  "sections": [
+    {
+      "title": "Episode 3: Entropy targets, interaction forces, and custom TensorFlow potentials",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "narration",
+          "text": "Maximizing entropy is only one mode. We can also minimize entropy to form tight clusters, dial in an exact target entropy, or layer physical forces."
+        },
+        {
+          "kind": "narration",
+          "text": "Switch Optimization Target to Minimize Entropy and start training. Instead of spreading out, points collapse together into dense magenta knots."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Minimizing entropy pulls points into dense magenta clusters (H = 3.6229).",
+          "imageRelPath": "screenshots/01-01-minimize-entropy.webp",
+          "alt": "Minimizing entropy pulls points into dense magenta clusters (H = 3.6229).",
+          "config": {
+            "label": "Minimizing entropy pulls points into dense magenta clusters (H = 3.6229).",
+            "experimentSlug": "geometric-entropy",
+            "url": "../../../index.html#mode=minimize",
+            "autoplayUrl": "../../../index.html?autoplay=1#mode=minimize",
+            "paramsDiff": {
+              "targetMode": "minimize"
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "geometric-entropy",
+              "v": 1,
+              "params": {
+                "targetMode": "minimize"
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Now choose Match Target Entropy and set the target slider to three point six. The solver balances spread and clustering to hit that exact level."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Matching target entropy settles at an intermediate structure (H = 3.6227).",
+          "imageRelPath": "screenshots/02-02-target-entropy.webp",
+          "alt": "Matching target entropy settles at an intermediate structure (H = 3.6227).",
+          "config": {
+            "label": "Matching target entropy settles at an intermediate structure (H = 3.6227).",
+            "experimentSlug": "geometric-entropy",
+            "url": "../../../index.html#mode=target&tval=3.6",
+            "autoplayUrl": "../../../index.html?autoplay=1#mode=target&tval=3.6",
+            "paramsDiff": {
+              "targetMode": "target",
+              "targetVal": 3.6
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "geometric-entropy",
+              "v": 1,
+              "params": {
+                "targetMode": "target",
+                "targetVal": 3.6
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Reset the sphere, switch to Neutral mode, and dial Interaction Force negative to add inverse-square Coulomb repulsion without any entropy term."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Neutral entropy mode driven purely by inverse-square repulsion (Interaction = 0.8872).",
+          "imageRelPath": "screenshots/03-03-coulomb-repulsion.webp",
+          "alt": "Neutral entropy mode driven purely by inverse-square repulsion (Interaction = 0.8872).",
+          "config": {
+            "label": "Neutral entropy mode driven purely by inverse-square repulsion (Interaction = 0.8872).",
+            "experimentSlug": "geometric-entropy",
+            "url": "../../../index.html#mode=neutral&tval=3.6&force=-0.99",
+            "autoplayUrl": "../../../index.html?autoplay=1#mode=neutral&tval=3.6&force=-0.99",
+            "paramsDiff": {
+              "targetMode": "neutral",
+              "targetVal": 3.6,
+              "interaction": -0.99
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "geometric-entropy",
+              "v": 1,
+              "params": {
+                "targetMode": "neutral",
+                "targetVal": 3.6,
+                "interaction": -0.99
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Finally, combine Maximize Entropy with a custom TensorFlow formula that penalizes y squared, herding all fifty evenly spaced points into an equatorial band."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Custom TensorFlow.js potential herding entropy-maximized points into an equatorial band.",
+          "imageRelPath": "screenshots/04-04-custom-equatorial-potential.webp",
+          "alt": "Custom TensorFlow.js potential herding entropy-maximized points into an equatorial band.",
+          "config": {
+            "label": "Custom TensorFlow.js potential herding entropy-maximized points into an equatorial band.",
+            "experimentSlug": "geometric-entropy",
+            "url": "../../../index.html#tval=3.6&expr=tf.mul%28tf.square%28p.slice%28%5B0%2C0%2C1%5D%2C%5B-1%2C-1%2C1%5D%29%29%2C+0.15%29",
+            "autoplayUrl": "../../../index.html?autoplay=1#tval=3.6&expr=tf.mul%28tf.square%28p.slice%28%5B0%2C0%2C1%5D%2C%5B-1%2C-1%2C1%5D%29%29%2C+0.15%29",
+            "paramsDiff": {
+              "targetVal": 3.6,
+              "customFormula": "tf.mul(tf.square(p.slice([0,0,1],[-1,-1,1])), 0.15)"
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "geometric-entropy",
+              "v": 1,
+              "params": {
+                "targetVal": 3.6,
+                "customFormula": "tf.mul(tf.square(p.slice([0,0,1],[-1,-1,1])), 0.15)"
+              }
+            }
+          }
+        }
+      ],
+      "durationMs": 51863
+    }
+  ]
+}

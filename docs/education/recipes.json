@@ -1,0 +1,207 @@
+{
+  "$schema": "cognotik-math-recipes/v1",
+  "experiment": "geometric-entropy",
+  "recipes": [
+    {
+      "id": "R1-uniform-sphere-adam",
+      "phenomenonId": "P1",
+      "title": "Uniform Sphere Entropy Ceiling (N = 50)",
+      "regime": "maximize-entropy-sphere",
+      "preset": "default",
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "geometric-entropy",
+        "v": 1,
+        "name": "Uniform Sphere Entropy Ceiling",
+        "preset": "default",
+        "params": {
+          "geometry": "sphere",
+          "n": 50,
+          "optimizerType": "adam",
+          "tau": 0.5,
+          "lr": 0.05,
+          "targetMode": "maximize",
+          "interaction": 0
+        }
+      },
+      "launchFlags": { "autoplay": true },
+      "url": "../../index.html?preset=default&autoplay=1#geo=sphere&n=50&opt=adam&tau=0.5&lr=0.05&mode=maximize",
+      "metrics": {
+        "hMax": 3.912,
+        "hInit": 3.9043,
+        "hFinal": 3.912,
+        "stdRhoInit": 0.8314,
+        "stdRhoFinal": 0.0032
+      },
+      "summary": "Maximizing Gaussian-kernel entropy of 50 points on S^2 drives H to ln(50) = 3.9120 and collapses density dispersion 260x (stdRho 0.8314 -> 0.0032)."
+    },
+    {
+      "id": "R2-geodesic-mesh-120",
+      "phenomenonId": "P2",
+      "title": "Geodesic Delaunay Dome (N = 120)",
+      "regime": "maximize-entropy-geodesic",
+      "preset": "geodesic-mesh",
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "geometric-entropy",
+        "v": 1,
+        "name": "Geodesic Delaunay Dome",
+        "preset": "geodesic-mesh",
+        "params": {
+          "geometry": "sphere",
+          "n": 120,
+          "optimizerType": "adam",
+          "tau": 0.35,
+          "lr": 0.05,
+          "targetMode": "maximize",
+          "showTriangulation": true,
+          "showSolidFill": true
+        }
+      },
+      "launchFlags": { "autoplay": true },
+      "url": "../../index.html?preset=geodesic-mesh&autoplay=1#geo=sphere&n=120&tau=0.35&tri=1&fill=1",
+      "metrics": {
+        "hMax": 4.7875,
+        "hInit": 4.7729,
+        "hFinal": 4.7875,
+        "stdRhoInit": 1.9421,
+        "stdRhoFinal": 0.0085
+      },
+      "summary": "120 points on the sphere relax to H = ln(120) = 4.7875 (stdRho 1.9421 -> 0.0085), turning a jagged initial triangulation into a uniform geodesic dome."
+    },
+    {
+      "id": "R3-torus-crystal-qqn",
+      "phenomenonId": "P3",
+      "title": "Torus Crystal with Repulsive Coupling (QQN)",
+      "regime": "curvature-repulsive-lattice",
+      "preset": "torus-crystal",
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "geometric-entropy",
+        "v": 1,
+        "name": "Torus Crystal with Repulsive Coupling",
+        "preset": "torus-crystal",
+        "params": {
+          "geometry": "torus",
+          "torusR": 0.85,
+          "torusr": 0.32,
+          "n": 80,
+          "optimizerType": "qqn",
+          "tau": 0.4,
+          "lr": 0.04,
+          "targetMode": "maximize",
+          "interaction": -0.05,
+          "neighbors": 4
+        }
+      },
+      "launchFlags": { "autoplay": true },
+      "url": "../../index.html?preset=torus-crystal&autoplay=1#geo=torus&tR=0.85&tr=0.32&n=80&opt=qqn&force=-0.05&knn=4",
+      "metrics": {
+        "hMax": 4.382,
+        "hFinal": 4.3818,
+        "stdRhoFinal": 0.2424,
+        "minPairDistFinal": 0.3027
+      },
+      "summary": "Adding mild 1/r^2 repulsion (force = -0.05) on a torus under QQN holds H at 99.99% of ln(80) while enforcing a wide minimum pair separation dMin = 0.3027."
+    },
+    {
+      "id": "R4-spectral-clusters-shell",
+      "phenomenonId": "P4",
+      "title": "Entropy Minimization & Spectral Cluster Matrix",
+      "regime": "minimize-entropy-clustering",
+      "preset": "spectral-clusters",
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "geometric-entropy",
+        "v": 1,
+        "name": "Entropy Minimization & Spectral Cluster Matrix",
+        "preset": "spectral-clusters",
+        "params": {
+          "geometry": "shell",
+          "innerRadius": 0.55,
+          "n": 60,
+          "optimizerType": "adam",
+          "tau": 0.45,
+          "lr": 0.05,
+          "targetMode": "minimize",
+          "statsMode": "matrix",
+          "matrixPerm": "spectral",
+          "neighbors": 3
+        }
+      },
+      "launchFlags": { "autoplay": true },
+      "url": "../../index.html?preset=spectral-clusters&autoplay=1#geo=shell&inner=0.55&n=60&mode=minimize&stats=matrix&perm=spectral&knn=3",
+      "metrics": {
+        "hMax": 4.0943,
+        "hInit": 4.0823,
+        "hFinal": 3.7851,
+        "stdRhoInit": 1.1917,
+        "stdRhoFinal": 13.5617
+      },
+      "summary": "Minimizing entropy on a spherical shell drops H from 4.0823 to 3.7851 and amplifies density contrast 11.4x (stdRho 1.19 -> 13.56), forming bright diagonal blocks in the Fiedler-sorted distance matrix."
+    },
+    {
+      "id": "R5-target-entropy-lock",
+      "phenomenonId": "P5",
+      "title": "Target Entropy Equilibrium (H* = 3.60)",
+      "regime": "target-entropy-equilibrium",
+      "preset": "default",
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "geometric-entropy",
+        "v": 1,
+        "name": "Target Entropy Equilibrium",
+        "preset": "default",
+        "params": {
+          "geometry": "sphere",
+          "n": 50,
+          "optimizerType": "adam",
+          "tau": 0.5,
+          "lr": 0.05,
+          "targetMode": "target",
+          "targetVal": 3.6
+        }
+      },
+      "launchFlags": { "autoplay": true },
+      "url": "../../index.html?preset=default&autoplay=1#geo=sphere&n=50&mode=target&tval=3.6",
+      "metrics": {
+        "hMax": 3.912,
+        "hFinal": 3.622,
+        "stdRhoFinal": 11.2241
+      },
+      "summary": "Quadratic loss (H - H*)^2 steers 50 spherical points to a controlled partial-clumping state at H = 3.622 (target 3.60) with stdRho = 11.22."
+    },
+    {
+      "id": "R6-saddle-lbfgs-fingerprint",
+      "phenomenonId": "P6",
+      "title": "Hyperbolic Saddle & L-BFGS Fingerprint",
+      "regime": "negative-curvature-lbfgs",
+      "preset": "default",
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "geometric-entropy",
+        "v": 1,
+        "name": "Hyperbolic Saddle & L-BFGS Fingerprint",
+        "preset": "default",
+        "params": {
+          "geometry": "saddle",
+          "n": 50,
+          "optimizerType": "lbfgs",
+          "tau": 0.5,
+          "lr": 0.03,
+          "targetMode": "maximize"
+        }
+      },
+      "launchFlags": { "autoplay": true },
+      "url": "../../index.html?preset=default&autoplay=1#geo=saddle&n=50&opt=lbfgs&lr=0.03&mode=maximize",
+      "metrics": {
+        "hMax": 3.912,
+        "hInit": 3.8951,
+        "hFinal": 3.912,
+        "stdRhoInit": 1.5934,
+        "stdRhoFinal": 0.0261
+      },
+      "summary": "On the hyperbolic paraboloid z = x^2 - y^2, L-BFGS equalizes local density (stdRho 1.593 -> 0.026) to reach the exact ln(50) = 3.9120 summit."
+    }
+  ]
+}

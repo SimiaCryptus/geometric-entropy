@@ -3,8 +3,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
 import { expect, type Locator, type Page } from "@playwright/test";
-import { DemoReport } from "../demoReport";
-import { DemoNarrator } from "../narrator";
+import { DemoReport, DemoNarrator } from "../../../../packages/e2e-demo-kit/dist/index.js";
 import { createSplashHelpers } from "./splash";
 import {
   demoClick,
@@ -542,8 +541,12 @@ export async function setupEpisode(options: {
     demoRoot: DEMO_ROOT,
     title: options.title,
     projectName: PROJECT_NAME,
+    experimentHref: "../../../index.html",
+    companionHref: "../../../../../companion/geometric-entropy/index.html",
   });
-  const narrator = new DemoNarrator();
+  const narrator = new DemoNarrator({
+    onSpeak: (text) => demo.logNarration(text),
+  });
 
   demo.init();
   await narrator.prerender(options.narrationLines);

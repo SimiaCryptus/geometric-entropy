@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "slug": "04-optimizer-fingerprinting",
+  "title": "Episode 4 — Optimizer Fingerprinting (Adam, QQN, L-BFGS)",
+  "projectName": "geometric-entropy",
+  "generatedAt": "2026-12-26T19:40:07.849Z",
+  "stats": {
+    "sectionsTotal": 1,
+    "sectionsPassed": 1,
+    "sectionsFailed": 0,
+    "screenshots": 4
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "ttsProvider": "preserved",
+    "durationSec": 82.52,
+    "cueCount": 0
+  },
+  "sections": [
+    {
+      "title": "Episode 4: Comparing Adam, QQN, and L-BFGS fingerprints on the same entropy summit",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "narration",
+          "text": "Here is the lab's most surprising discovery: maximum entropy is wildly underdetermined. Many distinct shapes reach the exact same ceiling, natural log of N."
+        },
+        {
+          "kind": "narration",
+          "text": "Let's turn on four nearest-neighbor edges and run Adam on sixty points. Adam climbs to the ceiling with a slightly organic, isotropic packing."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Adam optimizer with k=4 neighbor edges (H = 4.0943 vs ln 60 ≈ 4.0943).",
+          "imageRelPath": "screenshots/01-01-adam-fingerprint.webp",
+          "alt": "Adam optimizer with k=4 neighbor edges (H = 4.0943 vs ln 60 ≈ 4.0943).",
+          "config": {
+            "label": "Adam optimizer with k=4 neighbor edges (H = 4.0943 vs ln 60 ≈ 4.0943).",
+            "experimentSlug": "geometric-entropy",
+            "url": "../../../index.html#n=60&knn=4",
+            "autoplayUrl": "../../../index.html?autoplay=1#n=60&knn=4",
+            "paramsDiff": {
+              "n": 60,
+              "neighbors": 4
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "geometric-entropy",
+              "v": 1,
+              "params": {
+                "n": 60,
+                "neighbors": 4
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Now reset and switch the optimizer to QQN, a quadratic quasi-Newton solver. It reaches the same entropy value, yet carves a noticeably smoother structure."
+        },
+        {
+          "kind": "screenshot",
+          "text": "QQN optimizer reaching the same entropy summit with smoother curvature alignment (H = 4.0943).",
+          "imageRelPath": "screenshots/02-02-qqn-fingerprint.webp",
+          "alt": "QQN optimizer reaching the same entropy summit with smoother curvature alignment (H = 4.0943).",
+          "config": {
+            "label": "QQN optimizer reaching the same entropy summit with smoother curvature alignment (H = 4.0943).",
+            "experimentSlug": "geometric-entropy",
+            "url": "../../../index.html#n=60&opt=qqn&knn=4",
+            "autoplayUrl": "../../../index.html?autoplay=1#n=60&opt=qqn&knn=4",
+            "paramsDiff": {
+              "n": 60,
+              "optimizerType": "qqn",
+              "neighbors": 4
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "geometric-entropy",
+              "v": 1,
+              "params": {
+                "n": 60,
+                "optimizerType": "qqn",
+                "neighbors": 4
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Reset once more and select L-BFGS. Using second-order curvature history, L-BFGS snaps rapidly into a crisp, crystalline arrangement—a visual fingerprint of the optimizer."
+        },
+        {
+          "kind": "screenshot",
+          "text": "L-BFGS snapping into a crisp, crystalline symmetric lattice (H = 4.0943).",
+          "imageRelPath": "screenshots/03-03-lbfgs-fingerprint.webp",
+          "alt": "L-BFGS snapping into a crisp, crystalline symmetric lattice (H = 4.0943).",
+          "config": {
+            "label": "L-BFGS snapping into a crisp, crystalline symmetric lattice (H = 4.0943).",
+            "experimentSlug": "geometric-entropy",
+            "url": "../../../index.html#n=60&opt=lbfgs&knn=4",
+            "autoplayUrl": "../../../index.html?autoplay=1#n=60&opt=lbfgs&knn=4",
+            "paramsDiff": {
+              "n": 60,
+              "optimizerType": "lbfgs",
+              "neighbors": 4
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "geometric-entropy",
+              "v": 1,
+              "params": {
+                "n": 60,
+                "optimizerType": "lbfgs",
+                "neighbors": 4
+              }
+            }
+          }
+        },
+        {
+          "kind": "narration",
+          "text": "Adjusting Temperature tau tunes the Gaussian kernel's reach, letting you shift from sharp local neighbor repulsion to broader global symmetry."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Sharper Gaussian kernel (τ = 0.20) emphasizing local neighbor spacing.",
+          "imageRelPath": "screenshots/04-04-low-temperature-tau.webp",
+          "alt": "Sharper Gaussian kernel (τ = 0.20) emphasizing local neighbor spacing.",
+          "config": {
+            "label": "Sharper Gaussian kernel (τ = 0.20) emphasizing local neighbor spacing.",
+            "experimentSlug": "geometric-entropy",
+            "url": "../../../index.html#n=60&opt=lbfgs&tau=0.2&knn=4",
+            "autoplayUrl": "../../../index.html?autoplay=1#n=60&opt=lbfgs&tau=0.2&knn=4",
+            "paramsDiff": {
+              "n": 60,
+              "optimizerType": "lbfgs",
+              "tau": 0.2,
+              "neighbors": 4
+            },
+            "envelope": {
+              "$schema": "cognotik-math-config/v1",
+              "experiment": "geometric-entropy",
+              "v": 1,
+              "params": {
+                "n": 60,
+                "optimizerType": "lbfgs",
+                "tau": 0.2,
+                "neighbors": 4
+              }
+            }
+          }
+        }
+      ],
+      "durationMs": 52396
+    }
+  ]
+}
