@@ -1,0 +1,346 @@
+{
+  "$schema": "cognotik-math-configs-manifest/v1",
+  "experiment": "geometric-entropy",
+  "dir": "geometric-entropy",
+  "title": "Geometric Entropy",
+  "generatedAt": "2026-12-27T00:44:21.190Z",
+  "configs": [
+    {
+      "id": "uniform-sphere-adam",
+      "title": "Uniform Sphere Entropy Ceiling (N = 50)",
+      "description": "Maximizing Gaussian-kernel entropy of 50 points on S^2 drives H to ln(50) = 3.9120 and collapses density dispersion 260x (stdRho 0.8314 -> 0.0032).",
+      "tags": [
+        "maximize-entropy-sphere",
+        "P1"
+      ],
+      "preset": "default",
+      "params": {
+        "geometry": "sphere",
+        "n": 50,
+        "optimizerType": "adam",
+        "tau": 0.5,
+        "lr": 0.05,
+        "targetMode": "maximize",
+        "interaction": 0
+      },
+      "paramsDiff": {
+        "geometry": "sphere",
+        "n": 50,
+        "optimizerType": "adam",
+        "tau": 0.5,
+        "lr": 0.05,
+        "targetMode": "maximize",
+        "interaction": 0
+      },
+      "launch": {
+        "autoplay": true,
+        "hud": "min",
+        "settleMs": 1200
+      },
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "geometric-entropy",
+        "v": 1,
+        "preset": "default",
+        "params": {}
+      },
+      "urlSuffix": "?preset=default",
+      "autoplaySuffix": "?preset=default&autoplay=1",
+      "render": "configs/renders/uniform-sphere-adam.webp",
+      "hash": "0b66804ff2a5",
+      "metrics": {
+        "hMax": 3.912,
+        "hInit": 3.9043,
+        "hFinal": 3.912,
+        "stdRhoInit": 0.8314,
+        "stdRhoFinal": 0.0032,
+        "telemetry": "H 3.912 · step 74",
+        "canvas": "1280x800",
+        "renderMs": 2898,
+        "consoleErrors": 5
+      },
+      "renderedAt": "2026-12-27T00:44:05.185Z"
+    },
+    {
+      "id": "geodesic-mesh-120",
+      "title": "Geodesic Delaunay Dome (N = 120)",
+      "description": "120 points on the sphere relax to H = ln(120) = 4.7875 (stdRho 1.9421 -> 0.0085), turning a jagged initial triangulation into a uniform geodesic dome.",
+      "tags": [
+        "maximize-entropy-geodesic",
+        "P2"
+      ],
+      "preset": "geodesic-mesh",
+      "params": {
+        "geometry": "sphere",
+        "n": 120,
+        "optimizerType": "adam",
+        "tau": 0.35,
+        "lr": 0.05,
+        "targetMode": "maximize",
+        "showTriangulation": true,
+        "showSolidFill": true
+      },
+      "paramsDiff": {
+        "n": 120,
+        "tau": 0.35,
+        "showTriangulation": true,
+        "showSolidFill": true
+      },
+      "launch": {
+        "autoplay": true,
+        "hud": "min",
+        "settleMs": 1200
+      },
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "geometric-entropy",
+        "v": 1,
+        "preset": "geodesic-mesh",
+        "params": {}
+      },
+      "urlSuffix": "?preset=geodesic-mesh",
+      "autoplaySuffix": "?preset=geodesic-mesh&autoplay=1",
+      "render": "configs/renders/geodesic-mesh-120.webp",
+      "hash": "b5f8f201d1e9",
+      "metrics": {
+        "hMax": 4.7875,
+        "hInit": 4.7729,
+        "hFinal": 4.7875,
+        "stdRhoInit": 1.9421,
+        "stdRhoFinal": 0.0085,
+        "telemetry": "H 4.787 · step 64",
+        "canvas": "1280x800",
+        "renderMs": 2874,
+        "consoleErrors": 5
+      },
+      "renderedAt": "2026-12-27T00:44:08.096Z"
+    },
+    {
+      "id": "torus-crystal-qqn",
+      "title": "Torus Crystal with Repulsive Coupling (QQN)",
+      "description": "Adding mild 1/r^2 repulsion (force = -0.05) on a torus under QQN holds H at 99.99% of ln(80) while enforcing a wide minimum pair separation dMin = 0.3027.",
+      "tags": [
+        "curvature-repulsive-lattice",
+        "P3"
+      ],
+      "preset": "torus-crystal",
+      "params": {
+        "geometry": "torus",
+        "torusR": 0.85,
+        "torusr": 0.32,
+        "n": 80,
+        "optimizerType": "qqn",
+        "tau": 0.4,
+        "lr": 0.04,
+        "targetMode": "maximize",
+        "interaction": -0.05,
+        "neighbors": 4
+      },
+      "paramsDiff": {
+        "geometry": "torus",
+        "torusR": 0.85,
+        "torusr": 0.32,
+        "n": 80,
+        "optimizerType": "qqn",
+        "tau": 0.4,
+        "lr": 0.04,
+        "interaction": -0.05,
+        "neighbors": 4
+      },
+      "launch": {
+        "autoplay": true,
+        "hud": "min",
+        "settleMs": 1200
+      },
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "geometric-entropy",
+        "v": 1,
+        "preset": "torus-crystal",
+        "params": {}
+      },
+      "urlSuffix": "?preset=torus-crystal",
+      "autoplaySuffix": "?preset=torus-crystal&autoplay=1",
+      "render": "configs/renders/torus-crystal-qqn.webp",
+      "hash": "af3a2a280887",
+      "metrics": {
+        "hMax": 4.382,
+        "hFinal": 4.3818,
+        "stdRhoFinal": 0.2424,
+        "minPairDistFinal": 0.3027,
+        "telemetry": "H 4.373 · step 40",
+        "canvas": "1280x800",
+        "renderMs": 3588,
+        "consoleErrors": 5
+      },
+      "renderedAt": "2026-12-27T00:44:11.746Z"
+    },
+    {
+      "id": "spectral-clusters-shell",
+      "title": "Entropy Minimization & Spectral Cluster Matrix",
+      "description": "Minimizing entropy on a spherical shell drops H from 4.0823 to 3.7851 and amplifies density contrast 11.4x (stdRho 1.19 -> 13.56), forming bright diagonal blocks in the Fiedler-sorted distance matrix.",
+      "tags": [
+        "minimize-entropy-clustering",
+        "P4"
+      ],
+      "preset": "spectral-clusters",
+      "params": {
+        "geometry": "shell",
+        "innerRadius": 0.55,
+        "n": 60,
+        "optimizerType": "adam",
+        "tau": 0.45,
+        "lr": 0.05,
+        "targetMode": "minimize",
+        "statsMode": "matrix",
+        "matrixPerm": "spectral",
+        "neighbors": 3
+      },
+      "paramsDiff": {
+        "geometry": "shell",
+        "innerRadius": 0.55,
+        "n": 60,
+        "tau": 0.45,
+        "targetMode": "minimize",
+        "neighbors": 3,
+        "statsMode": "matrix",
+        "matrixPerm": "spectral"
+      },
+      "launch": {
+        "autoplay": true,
+        "hud": "min",
+        "settleMs": 1200
+      },
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "geometric-entropy",
+        "v": 1,
+        "preset": "spectral-clusters",
+        "params": {}
+      },
+      "urlSuffix": "?preset=spectral-clusters",
+      "autoplaySuffix": "?preset=spectral-clusters&autoplay=1",
+      "render": "configs/renders/spectral-clusters-shell.webp",
+      "hash": "90a1b4e3bd4e",
+      "metrics": {
+        "hMax": 4.0943,
+        "hInit": 4.0823,
+        "hFinal": 3.7851,
+        "stdRhoInit": 1.1917,
+        "stdRhoFinal": 13.5617,
+        "telemetry": "H 3.797 · step 38",
+        "canvas": "1280x800",
+        "renderMs": 3813,
+        "consoleErrors": 5
+      },
+      "renderedAt": "2026-12-27T00:44:15.592Z"
+    },
+    {
+      "id": "target-entropy-lock",
+      "title": "Target Entropy Equilibrium (H* = 3.60)",
+      "description": "Quadratic loss (H - H*)^2 steers 50 spherical points to a controlled partial-clumping state at H = 3.622 (target 3.60) with stdRho = 11.22.",
+      "tags": [
+        "target-entropy-equilibrium",
+        "P5"
+      ],
+      "preset": "default",
+      "params": {
+        "geometry": "sphere",
+        "n": 50,
+        "optimizerType": "adam",
+        "tau": 0.5,
+        "lr": 0.05,
+        "targetMode": "target",
+        "targetVal": 3.6
+      },
+      "paramsDiff": {
+        "targetMode": "target",
+        "targetVal": 3.6
+      },
+      "launch": {
+        "autoplay": true,
+        "hud": "min",
+        "settleMs": 1200
+      },
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "geometric-entropy",
+        "v": 1,
+        "preset": "default",
+        "params": {
+          "targetMode": "target",
+          "targetVal": 3.6
+        }
+      },
+      "urlSuffix": "?preset=default#mode=target&tval=3.6",
+      "autoplaySuffix": "?preset=default&autoplay=1#mode=target&tval=3.6",
+      "render": "configs/renders/target-entropy-lock.webp",
+      "hash": "00036e2e8b3d",
+      "metrics": {
+        "hMax": 3.912,
+        "hFinal": 3.622,
+        "stdRhoFinal": 11.2241,
+        "telemetry": "H 3.622 · step 72",
+        "canvas": "1280x800",
+        "renderMs": 2696,
+        "consoleErrors": 5
+      },
+      "renderedAt": "2026-12-27T00:44:18.327Z"
+    },
+    {
+      "id": "saddle-lbfgs-fingerprint",
+      "title": "Hyperbolic Saddle & L-BFGS Fingerprint",
+      "description": "On the hyperbolic paraboloid z = x^2 - y^2, L-BFGS equalizes local density (stdRho 1.593 -> 0.026) to reach the exact ln(50) = 3.9120 summit.",
+      "tags": [
+        "negative-curvature-lbfgs",
+        "P6"
+      ],
+      "preset": "default",
+      "params": {
+        "geometry": "saddle",
+        "n": 50,
+        "optimizerType": "lbfgs",
+        "tau": 0.5,
+        "lr": 0.03,
+        "targetMode": "maximize"
+      },
+      "paramsDiff": {
+        "geometry": "saddle",
+        "optimizerType": "lbfgs",
+        "lr": 0.03
+      },
+      "launch": {
+        "autoplay": true,
+        "hud": "min",
+        "settleMs": 1200
+      },
+      "envelope": {
+        "$schema": "cognotik-math-config/v1",
+        "experiment": "geometric-entropy",
+        "v": 1,
+        "preset": "default",
+        "params": {
+          "geometry": "saddle",
+          "optimizerType": "lbfgs",
+          "lr": 0.03
+        }
+      },
+      "urlSuffix": "?preset=default#geo=saddle&opt=lbfgs&lr=0.03",
+      "autoplaySuffix": "?preset=default&autoplay=1#geo=saddle&opt=lbfgs&lr=0.03",
+      "render": "configs/renders/saddle-lbfgs-fingerprint.webp",
+      "hash": "8451f58c5e6c",
+      "metrics": {
+        "hMax": 3.912,
+        "hInit": 3.8951,
+        "hFinal": 3.912,
+        "stdRhoInit": 1.5934,
+        "stdRhoFinal": 0.0261,
+        "telemetry": "H 3.912 · step 58",
+        "canvas": "1280x800",
+        "renderMs": 2807,
+        "consoleErrors": 5
+      },
+      "renderedAt": "2026-12-27T00:44:21.187Z"
+    }
+  ]
+}
